@@ -2231,3 +2231,357 @@ td:first-child {
 .edu-notes {
   max-width: 50em;
 }
+
+/* Teacher's desk */
+.shell .desk {
+  max-width: 1140px;
+  margin: 0 auto;
+  width: 100%;
+  min-width: 0;
+}
+.deskhead,
+.finder,
+.deskline,
+.deskmain,
+.start button,
+.notebar,
+.desklist h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.deskhead {
+  justify-content: space-between;
+  margin-bottom: 21px;
+}
+.desk .eyebrow {
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  color: var(--forest);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.shell .finder {
+  background: white;
+  padding: 6px 17px;
+  border: 1px solid #afc3b8;
+  color: #376953;
+  border-radius: 7px;
+  margin: 0 0 28px;
+  min-height: 55px;
+}
+.finder:focus-within {
+  outline: 2px solid #91b4a7;
+}
+.shell .finder input {
+  border: 0;
+  background: transparent;
+  outline: none;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 0;
+  font-size: 16px;
+}
+.finder button,
+.shell button.link {
+  color: #17614c;
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+  padding: 5px 0;
+}
+.deskgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(255px, 28%, 320px);
+  align-items: start;
+  gap: clamp(22px, 3.5vw, 56px);
+}
+.shell .desk h2,
+.worknotes h2 {
+  font-size: 19px;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  margin: 0;
+}
+.desklist {
+  margin-bottom: 29px;
+}
+.desklist h2 {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #a5bdb1;
+}
+.desk small,
+.fine,
+.worknotes small {
+  color: #556e65;
+  font-size: 13px;
+  font-weight: 400;
+}
+.deskline {
+  padding: 15px 3px;
+  border-bottom: 1px solid #d9e2dc;
+  gap: 9px;
+}
+.deskline:hover,
+.hit:hover {
+  background: #ebf2ee;
+}
+.deskmain {
+  flex: 1;
+  text-align: left;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 0;
+  gap: 15px;
+}
+.deskmain b,
+.deskmain small,
+.hit > * {
+  display: block;
+}
+.deskmain b {
+  font-size: 17px;
+  font-weight: 610;
+  margin-bottom: 3px;
+}
+.seal {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 5px;
+  width: 40px;
+  height: 44px;
+  background: #e1ede6;
+  color: #336955;
+}
+.deskstatus {
+  text-align: right;
+  max-width: 36%;
+  font-size: 13px;
+  color: var(--forest);
+  overflow-wrap: anywhere;
+}
+.deskline .iconbutton {
+  flex: none;
+}
+.shell .start {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #e4eee7;
+  border: 1px solid #d5e3da;
+  border-radius: 6px;
+  padding: 22px 21px 76px;
+}
+.shell .start .fern {
+  position: absolute;
+  width: 205px;
+  height: auto;
+  bottom: -79px;
+  left: auto;
+  right: -39px;
+  opacity: 0.72;
+  z-index: -1;
+  pointer-events: none;
+  filter: brightness(0.64);
+}
+.shell .start h2 {
+  margin-bottom: 12px;
+}
+.start button {
+  width: 100%;
+  padding: 14px 0;
+  border-bottom: 1px solid #c2d5cb;
+  font-size: 15px;
+  font-weight: 570;
+  color: #174d40;
+  text-align: left;
+}
+.start button:hover {
+  color: #02704c;
+  background: #ffffff60;
+}
+.start button svg {
+  width: 18px;
+  height: 18px;
+}
+.start button svg:last-child {
+  margin-left: auto;
+  width: 15px;
+}
+.start p {
+  margin: 18px 0 0;
+  color: #50685d;
+  font-size: 14px;
+  line-height: 1.85;
+}
+.hit {
+  width: 100%;
+  text-align: left;
+  padding: 16px 8px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.hit small {
+  margin: 3px 0 7px;
+}
+.hit span {
+  font-size: 15px;
+}
+.shell .worknotes {
+  padding: 21px 24px;
+  margin-bottom: 18px;
+  overflow-wrap: anywhere;
+}
+.notebar {
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-bottom: 12px;
+}
+.notebar h2,
+.notebar b {
+  margin-right: auto;
+}
+.notebar select {
+  max-width: 100%;
+  width: auto;
+}
+.worknotes article {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 100px;
+}
+.worknotes article p,
+.worknotes > p {
+  white-space: pre-wrap;
+  margin: 6px 0;
+  font-size: 15px;
+}
+.worknotes article a {
+  color: #175e4d;
+  text-decoration: underline;
+}
+.worknotes .skipped {
+  background: #f5f5f1;
+  color: var(--muted);
+}
+.shell .tick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  margin-top: 8px;
+  color: #235947;
+}
+.shell .tick input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--forest);
+}
+.inlineconcept {
+  grid-column: 1/-1;
+  padding: 12px 16px;
+  background: #edf4ee;
+  font-size: 14px;
+}
+.inlineconcept summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.inlineconcept button {
+  display: block;
+}
+@media (max-width: 1020px) {
+  .deskgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shell .start {
+    grid-row: 1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 20px;
+    padding: 13px 18px;
+  }
+  .start p,
+  .shell .start h2 {
+    display: none;
+  }
+  .start button {
+    border: 0;
+    padding: 9px 0;
+  }
+  .shell .start .fern {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  .deskhead {
+    gap: 5px;
+  }
+  .deskhead .button {
+    font-size: 13px;
+    padding: 8px;
+  }
+  .shell .start {
+    padding: 9px 12px;
+    gap: 4px 8px;
+  }
+  .start button {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .start button svg:last-child {
+    display: none;
+  }
+  .deskmain b {
+    font-size: 16px;
+  }
+  .deskline {
+    flex-wrap: wrap;
+  }
+  .deskstatus {
+    order: 3;
+    max-width: 100%;
+    width: 100%;
+    text-align: left;
+    padding: 0;
+  }
+  .seal {
+    display: none;
+  }
+  .shell .worknotes {
+    padding: 14px;
+  }
+  .desk .finder input {
+    font-size: 14px;
+  }
+  .shell .tabs {
+    overflow: auto;
+  }
+  .shell .tabs button {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .shell .modal-footer {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
+
+.shell .draftstatus {
+  font-size: 13px;
+  color: #805119;
+  margin-right: auto;
+}
+.shell .start .fern {
+  bottom: -104px;
+  opacity: 0.48;
+}
+.shell .deskline .deskstatus {
+  color: #396755;
+}
+.shell .deskline button.deskstatus {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #bfcec3;
+}

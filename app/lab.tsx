@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { Lesson, Slide, blankSlide, today } from "./model";
 import {
+  plannedAnswer,
   Plan,
   Group,
   Level,
@@ -47,17 +48,35 @@ export default function Lab({
   edit,
   experience,
   ready,
+  start,
+  focusGroup,
+  drafts,
+  putDraft,
+  removeDraft,
+  draftRoot,
 }: {
+  draftRoot: string;
+  drafts: import("./preparation").Draft[];
+  putDraft: (d: import("./preparation").Draft) => boolean;
+  removeDraft: (d: import("./preparation").Draft) => void;
+  start?: string;
+  focusGroup?: string;
   l: Lesson;
   save: (fn: (lesson: Lesson) => void) => void;
   edit: (s: Slide) => void;
   experience: (title: string, detail: string) => void;
   ready: boolean;
 }) {
+  const changed = React.useRef(false);
   const p = l.plan || init(l);
-  const [gi, G] = useState(0),
-    [tab, T] = useState(0),
-    [page, P] = useState(""),
+  const [gi, G] = useState(
+      Math.max(
+        0,
+        p.groups.findIndex((g) => g.name === focusGroup),
+      ),
+    ),
+    [tab, T] = useState(start === "pairs" ? 1 : focusGroup ? 2 : 0),
+    [page, P] = useState(start || ""),
     [modal, M] = useState(""),
     [pairIndex, I] = useState(-1),
     [moves, V] = useState<string[]>([]),
@@ -76,16 +95,35 @@ export default function Lab({
     ...Object.keys(g.levels),
   ]);
   const logs = p.logs.filter((x) => x.group === g.name);
+  const logKey =
+    draftRoot + "draft:observation:" + JSON.stringify([l.id, g.name, r?.s.id]);
+  const record = drafts.find((d) => d.key === logKey);
+  const question = r ? p.checks[r.s.id] || r.s.interaction || "" : "";
+  const expected = r ? plannedAnswer(p, r.s) : "";
+  const [resetLog, clearLog] = useState(0);
+  const [notSaved, warn] = useState(false);
+  React.useEffect(() => {
+    function guard(e: BeforeUnloadEvent) {
+      if (changed.current || notSaved) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    }
+    window.addEventListener("beforeunload", guard);
+    return () => window.removeEventListener("beforeunload", guard);
+  }, [notSaved]);
   const change = (fn: (plan: Plan) => void) => {
     if (!ready) return;
     save((x) => {
       x.plan ??= init(x);
       fn(x.plan);
     });
+    changed.current = false;
     M("");
     N("");
   };
   const open = (name: string) => {
+    changed.current = false;
     N("");
     M(name);
   };
@@ -125,17 +163,23 @@ export default function Lab({
       "# " + l.title + " · " + g.name,
       p.focus,
       "学情依据：" + g.basis,
-      "每页提醒值：" + g.limit + "。仅用于备课，未诊断概念另列。",
+      "每页提醒值：" +
+        (g.limit < 0 ? "未设置" : g.limit) +
+        "。仅用于备课，未诊断概念另列。",
       ...rows.map((x) =>
         [
           "## 第 " + (x.i + 1) + " 页 " + x.s.title,
-          "首次引入：" + x.fresh.join("、"),
+          "首次标注：" + x.fresh.join("、"),
           "待诊断：" + x.unknown.join("、"),
           "复用：" + [...x.known, ...x.repeat].join("、"),
           "先备待确认：" + x.missing.join("、"),
           "课堂提问：" + x.s.interaction,
           "理解检查：" + (p.checks[x.s.id] || ""),
-          "预期作答：" + x.s.answer,
+          "原互动预期作答：" + x.s.answer,
+          "检查题参考作答：" +
+            (p.checks[x.s.id]
+              ? plannedAnswer(p, x.s) || "尚无配套答案"
+              : "未设置检查"),
         ].join("\n\n"),
       ),
       "## 概念关系",
@@ -180,7 +224,9 @@ export default function Lab({
   };
   if (!r)
     return (
-      <section className="panel prose">请先在逐页审阅中添加页面。</section>
+      <section className="panel prose">
+        概念分布按已录入的页面计算。没有课件时，可在「备课设计」中记录问题或课堂反馈，也可直接编排授课清单。
+      </section>
     );
   const spans = intervals(rows, p),
     peakSpan = Math.max(...spans.map((x) => x.count)),
@@ -237,13 +283,17 @@ export default function Lab({
             <section className="paper plot">
               <div className="labtitle">
                 <h2>概念引入分布</h2>
+                <small>计划标注不代表实际掌握</small>
                 <button className="link" onClick={() => open("班级学情")}>
-                  每页提醒值 {g.limit} 个 <Settings2 size={15} />
+                  {g.limit < 0
+                    ? "个人提醒未设"
+                    : "个人提醒 " + g.limit + " 个/页"}{" "}
+                  <Settings2 size={15} />
                 </button>
               </div>
               <div className="numbers">
                 {[
-                  [total, "首次引入"],
+                  [total, "首次标注"],
                   [pending, "待诊断"],
                   [ref.length, "需复核页数"],
                   [marked + "/" + rows.length, "已标注页数"],
@@ -300,7 +350,7 @@ export default function Lab({
                 </div>
               </div>
               <p className="note">
-                柱顶数字表示该页首次引入的新概念数，柱高表示本页涉及的概念总数。未标注的页面以短横线表示。
+                柱顶数字表示该页首次标注的新概念数，柱高表示本页涉及的概念总数。未标注的页面以短横线表示。
               </p>
               {p.groups.length > 1 && (
                 <div className="cross">
@@ -322,6 +372,9 @@ export default function Lab({
                 </button>
               </div>
               <h2>{r.s.title}</h2>
+              <p className="note">
+                这里只统计计划标注。术语出现、正式引入和独立运用需分别判断，请在课堂观察中记录依据。
+              </p>
               {[r.fresh, r.unknown, r.known, r.repeat, r.missing].map(
                 (list, i) =>
                   list.length > 0 && (
@@ -329,11 +382,11 @@ export default function Lab({
                       <small>
                         {
                           [
-                            "首次引入",
+                            "首次标注",
                             "待诊断",
                             "已有基础",
                             "课内复用",
-                            "先备概念待确认",
+                            "先备理解未核实",
                           ][i]
                         }
                       </small>
@@ -353,7 +406,7 @@ export default function Lab({
               <div className={"advice " + (r.over ? "warm" : "")}>
                 <strong>
                   {r.over
-                    ? "建议拆分或安排停顿"
+                    ? "超过个人提醒值，请结合任务复核"
                     : r.missing.length
                       ? "建议先检查基础"
                       : r.unknown.length
@@ -541,7 +594,7 @@ export default function Lab({
         <div className="labgrid">
           <section className="paper">
             <div className="labtitle">
-              <h2>课堂记录</h2>
+              <h2>课堂观察 · 实际表现</h2>
               {choose}
             </div>
             <div className="question">
@@ -551,7 +604,27 @@ export default function Lab({
             </div>
             <details>
               <summary>预期回答与追问</summary>
-              {r.s.answer || "请在逐页设计中补充预期作答。"}
+              <p>{plannedAnswer(p, r.s) || "尚无配套答案"}</p>
+              {p.checks[r.s.id] && (
+                <details>
+                  <summary>查看原页互动及答案</summary>
+                  <p>{r.s.interaction}</p>
+                  <p>{r.s.answer || "原题未填写答案"}</p>
+                </details>
+              )}
+              {p.history?.[r.s.id]?.length ? (
+                <details>
+                  <summary>以往的检查题与答案</summary>
+                  {p.history[r.s.id].map((a, i) => (
+                    <p key={i}>
+                      {a.question}
+                      <br />
+                      {a.answer || "未记录答案"}
+                    </p>
+                  ))}
+                </details>
+              ) : null}
+              {r.pairs.length > 0 && <strong>其他相关问题</strong>}
               {r.pairs.map((q, i) => (
                 <p key={i}>
                   {q.question} {q.answer}
@@ -560,7 +633,26 @@ export default function Lab({
             </details>
             <form
               className="labform"
-              key={g.name + r.s.id}
+              onChange={(e) => {
+                const v = Object.fromEntries(
+                  new FormData(e.currentTarget),
+                ) as Record<string, string>;
+                warn(
+                  !putDraft({
+                    key: logKey,
+                    kind: "lab",
+                    lesson: l.id,
+                    title: "课堂观察 · " + g.name + " · " + r.s.title,
+                    stamp: Date.now(),
+                    rev: 0,
+                    values: { ...v, __page: r.s.id, __group: g.name },
+                    base:
+                      record?.base || JSON.stringify({ question, expected }),
+                    form: Object.values(v).join("\n"),
+                  }),
+                );
+              }}
+              key={logKey + resetLog}
               onSubmit={(e) => {
                 e.preventDefault();
                 if (!ready) return;
@@ -569,9 +661,15 @@ export default function Lab({
                   string,
                   string
                 >;
+                const snapshot = record
+                  ? JSON.parse(record.base)
+                  : { question, expected };
                 change((z) =>
                   z.logs.unshift({
                     page: r.s.id,
+                    question: snapshot.question,
+                    expected: snapshot.expected,
+                    originalGroup: g.name,
                     group: g.name,
                     names: r.names,
                     time: new Date().toLocaleString("zh-CN"),
@@ -582,16 +680,35 @@ export default function Lab({
                     plan: v.plan,
                   }),
                 );
+                if (record) removeDraft(record);
+                warn(false);
                 f.reset();
+                clearLog((n) => n + 1);
               }}
             >
+              {record && (
+                <small>
+                  {notSaved
+                    ? "未提交 · 暂存失败，请立即保存"
+                    : "未提交 · 本浏览器可恢复"}
+                  {record.base !== JSON.stringify({ question, expected }) && (
+                    <p>
+                      题目或答案已更改，观察仍归于原题　
+                      {JSON.parse(record.base).question}
+                    </p>
+                  )}
+                </small>
+              )}
               <label>
                 观察到的情况
-                <select name="signal">
+                <select name="signal" defaultValue={record?.values.signal}>
                   {[
                     "回答出现分歧",
                     "注意力分散",
+                    "在提示下完成",
                     "能够独立解释",
+                    "独立应用",
+                    "迁移到新情境",
                     "学生提出新问题",
                     "回答停滞",
                     "其他",
@@ -610,6 +727,9 @@ export default function Lab({
                   {a}
                   <textarea
                     name={["quote", "action", "result", "plan"][i]}
+                    defaultValue={
+                      record?.values[["quote", "action", "result", "plan"][i]]
+                    }
                     required={i === 0}
                     rows={2}
                   />
@@ -636,6 +756,11 @@ export default function Lab({
                   {rows.find((x) => x.s.id === z.page)?.s.title || "原页已移除"}
                 </small>
                 <h3>{z.signal}</h3>
+                <p>
+                  {z.originalGroup || z.group} ·{" "}
+                  {z.question || "当时未记录题目"}
+                </p>
+                {z.expected && <small>当时的参考答案　{z.expected}</small>}
                 <small>{z.names.join("、")}</small>
                 <blockquote>{z.quote}</blockquote>
                 <p>处理方式　{z.action || "未记录"}</p>
@@ -689,8 +814,7 @@ export default function Lab({
           </p>
           <h3>检验你的课堂假设</h3>
           <p>
-            每页默认提醒值为
-            2，供教师自行调整。它没有普适的研究阈值。页数也不能代表时间。即使只引入一个新概念，学生也可能需要同时协调多条关系。检查关键先备概念、关系和连续讲解的时长，再决定是否拆页。
+            新班级不预设数量上限，已有班级保留原提醒。提醒只供个人备课参考。它没有普适的研究阈值。页数也不能代表时间。即使只引入一个新概念，学生也可能需要同时协调多条关系。检查关键先备概念、关系和连续讲解的时长，再决定是否拆页。
           </p>
           <p>
             选取一个容易混淆的概念对子，用同一问题在调整前后收集原话和理由。记录当时的任务、讲解时长、材料难度及其他可能影响注意力的因素。课堂表现可以修正下一次备课假设，单次观察无法确立因果关系。
@@ -708,7 +832,7 @@ export default function Lab({
           </p>
           <p>
             <a
-              href="https://docs.moodle.org/503/en/Conditional_user_fields"
+              href="https://docs.moodle.org/503/en/Restrict_access_settings"
               target="_blank"
               rel="noreferrer"
             >
@@ -718,7 +842,7 @@ export default function Lab({
           </p>
           <p>
             <a
-              href="https://cmap.ihmc.us/publications/researchpapers/theorycmaps/TheoryUnderlyingConceptMaps.bck-11-01-06.htm"
+              href="https://cmap.ihmc.us/Publications/ResearchPapers/TheoryUnderlyingConceptMaps"
               target="_blank"
               rel="noreferrer"
             >
@@ -728,7 +852,7 @@ export default function Lab({
           </p>
           <p>
             <a
-              href="https://eric.ed.gov/?id=EJ883815"
+              href="https://doi.org/10.1007/s10648-010-9128-5"
               target="_blank"
               rel="noreferrer"
             >
@@ -743,11 +867,20 @@ export default function Lab({
           <div className="modal large" role="dialog" aria-label={modal}>
             <div className="modal-header">
               <h2>{modal}</h2>
-              <button onClick={() => M("")} aria-label="关闭">
+              <button
+                onClick={() => {
+                  if (!changed.current || confirm("放弃本次未提交的更改？")) {
+                    changed.current = false;
+                    M("");
+                  }
+                }}
+                aria-label="关闭"
+              >
                 关闭
               </button>
             </div>
             <form
+              onChange={() => (changed.current = true)}
               onSubmit={(e) => {
                 e.preventDefault();
                 const data = new FormData(e.currentTarget),
@@ -764,7 +897,7 @@ export default function Lab({
                     return N("请使用不重复的班级名称。");
                   const next: Group = {
                     name,
-                    limit: +get("limit"),
+                    limit: get("limit") === "" ? -1 : +get("limit"),
                     basis: get("basis"),
                     levels: Object.fromEntries(
                       names.map((n, i) => [n, get("n" + i) as Level]),
@@ -777,13 +910,42 @@ export default function Lab({
                     change((z) => {
                       z.groups[gi] = next;
                       z.logs.forEach((x) => {
-                        if (x.group === g.name) x.group = name;
+                        if (x.group === g.name) {
+                          x.originalGroup ??= x.group;
+                          x.group = name;
+                        }
                       });
                     });
                 } else if (modal === "标注本页") {
+                  if (get("solution") && !get("check"))
+                    return N("请先填写检查题，或清空检查题答案。");
+                  if (
+                    get("check") !== p.checks[r.s.id] &&
+                    get("solution") &&
+                    plannedAnswer(p, r.s) === get("solution") &&
+                    !confirm("检查题已修改，确定原参考答案仍适用？")
+                  )
+                    return;
                   change((z) => {
                     z.pages[r.s.id] = split(get("concepts"));
+                    if (
+                      z.checks[r.s.id] &&
+                      (get("check") !== z.checks[r.s.id] ||
+                        get("solution") !== plannedAnswer(p, r.s))
+                    ) {
+                      ((z.history ??= {})[r.s.id] ??= []).unshift({
+                        question: z.checks[r.s.id],
+                        answer: plannedAnswer(p, r.s),
+                      });
+                    }
                     z.checks[r.s.id] = get("check");
+                    const key = r.s.id;
+                    if (get("check"))
+                      (z.solutions ??= {})[key] = {
+                        question: get("check"),
+                        answer: get("solution"),
+                      };
+                    else if (z.solutions) delete z.solutions[key];
                   });
                 } else if (modal === "核心问题")
                   change((z) => (z.focus = get("focus")));
@@ -804,6 +966,7 @@ export default function Lab({
                   });
                 } else if (modal === "调整节奏" && moves.length) {
                   save(simulate);
+                  changed.current = false;
                   M("");
                   V([]);
                 }
@@ -832,14 +995,15 @@ export default function Lab({
                         />
                       </label>
                       <label>
-                        每页新概念提醒值
+                        每页个人提醒值（留空关闭）
                         <input
                           name="limit"
-                          required
                           type="number"
                           min={0}
                           max={100}
-                          defaultValue={g.limit}
+                          defaultValue={
+                            modal === "新增班级" || g.limit < 0 ? "" : g.limit
+                          }
                         />
                       </label>
                     </div>
@@ -909,6 +1073,7 @@ export default function Lab({
                               t.value = unique([...split(t.value), n]).join(
                                 "、",
                               );
+                              changed.current = true;
                             }}
                           >
                             ＋{n}
@@ -921,6 +1086,16 @@ export default function Lab({
                         name="check"
                         defaultValue={p.checks[r.s.id]}
                         placeholder="填写计划停下来请学生作答的问题"
+                      />
+                    </label>
+                    <label>
+                      检查题参考作答（与原页互动分开）
+                      <textarea
+                        name="solution"
+                        defaultValue={
+                          p.checks[r.s.id] ? plannedAnswer(p, r.s) : ""
+                        }
+                        placeholder="未填写时显示尚无配套答案"
                       />
                     </label>
                     <p className="note">
@@ -1057,10 +1232,19 @@ export default function Lab({
                   </>
                 )}
                 {msg && <p role="alert">{msg}</p>}
-                {!ready && <p>云端连接后可以保存修改。</p>}
+                {!ready && <p>本地数据库就绪后可以保存修改。</p>}
               </div>
               <div className="modal-footer">
-                <button className="button" type="button" onClick={() => M("")}>
+                <button
+                  className="button"
+                  type="button"
+                  onClick={() => {
+                    if (!changed.current || confirm("放弃本次未提交的更改？")) {
+                      changed.current = false;
+                      M("");
+                    }
+                  }}
+                >
                   取消
                 </button>
                 <button

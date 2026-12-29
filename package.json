@@ -1,6 +1,6 @@
 {
   "name": "biology-teaching-studio",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "private": true,
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
@@ -11,7 +11,7 @@
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "build": "tsc --noEmit && vite build",
     "start": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
-    "test": "node test-analysis.mjs && node test-storage.mjs"
+    "test": "node test-analysis.mjs && node test-storage.mjs && node --test test-preparation.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.0.0",

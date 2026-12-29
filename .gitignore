@@ -11,3 +11,25 @@ dist/
 *.sqlite*
 *.pptx
 *.zip
+
+# Keep personal records, exported teaching materials and local credentials out of Git.
+private/
+backups/
+exports/
+attachments/
+*.db
+*.db-*
+*.p12
+*.pfx
+*.kdbx
+*.docx
+*.xlsx
+*.pdf
+*.mp4
+*.webm
+*工作台*.json
+*_教师清单.md
+*_逐页教学设计.md
+*_概念备课.md
+.npmrc
+未保存工作台*.json

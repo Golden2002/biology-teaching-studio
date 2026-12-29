@@ -83,7 +83,12 @@ export type Task = {
   done: boolean;
   detail: string;
 };
-export type Version = {
+export type Version = import("./preparation").WorkExtras & {
+  goal?: string;
+  design?: string;
+  tasks?: Task[];
+  title?: string;
+  type?: string;
   plan?: Plan;
   id: string;
   name: string;
@@ -92,7 +97,7 @@ export type Version = {
   slides: Slide[];
   materials: Material[];
 };
-export type Lesson = {
+export type Lesson = import("./preparation").WorkExtras & {
   plan?: Plan;
   id: string;
   title: string;

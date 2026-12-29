@@ -1,4 +1,4 @@
-import type { Lesson } from "./model";
+import type { Lesson, Slide } from "./model";
 export type Level = "能解释" | "仅听过" | "未接触" | "待诊断";
 export type Group = {
   name: string;
@@ -15,6 +15,9 @@ export type Pair = {
   answer: string;
 };
 export type Log = {
+  question?: string;
+  expected?: string;
+  originalGroup?: string;
   page: string;
   group: string;
   time: string;
@@ -26,6 +29,8 @@ export type Log = {
   names: string[];
 };
 export type Plan = {
+  history?: Record<string, { question: string; answer: string }[]>;
+  solutions?: Record<string, { question: string; answer: string }>;
   groups: Group[];
   pages: Record<string, string[]>;
   pairs: Pair[];
@@ -90,7 +95,7 @@ export const init = (l: Lesson): Plan => {
           },
         },
       ]
-    : [{ name: "待诊断班级", limit: 2, basis: "", levels: {} }];
+    : [{ name: "待诊断班级", limit: -1, basis: "", levels: {} }];
   return {
     groups,
     pages: pages as Record<string, string[]>,
@@ -159,7 +164,6 @@ export function analyze(l: Lesson, p: Plan, g: Group) {
           (r) =>
             r.kind === "先备" &&
             names.includes(r.b) &&
-            !seen.has(r.a) &&
             g.levels[r.a] !== "能解释",
         )
         .map((r) => r.a),
@@ -178,7 +182,7 @@ export function analyze(l: Lesson, p: Plan, g: Group) {
       repeat,
       missing,
       pairs,
-      over: fresh.length > g.limit,
+      over: g.limit >= 0 && fresh.length > g.limit,
     };
   });
 }
@@ -205,4 +209,11 @@ export function intervals(rows: ReturnType<typeof analyze>, p: Plan) {
     }
   });
   return chunks;
+}
+
+export function plannedAnswer(p: Plan, s: Slide) {
+  const question = p.checks[s.id]?.trim();
+  if (!question) return s.answer;
+  const q = p.solutions?.[s.id];
+  return q?.question === question ? q.answer : "";
 }
