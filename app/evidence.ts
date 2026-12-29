@@ -33,12 +33,15 @@ export type Finding = {
   before: string;
 };
 export type Decision = Finding & {
+  links?: import("./inference").Link[];
+  caution?: string;
   status: "待决定" | "采纳" | "拒绝" | "已撤回";
   note: string;
   time: string;
   after: string;
 };
 export type Batch = {
+  trace?: import("./inference").Trace;
   id: string;
   target: Aim;
   date: string;
@@ -390,6 +393,20 @@ export function report(b: Batch) {
   return [
     "# 教学设计审阅 · 教师自用",
     b.date,
+    ...(b.trace
+      ? [
+          "语义审阅 · " +
+            b.trace.provider +
+            " / " +
+            b.trace.name +
+            " / " +
+            b.trace.version,
+          "教师要求　" + (b.trace.focus || "常规审阅"),
+          "发送受众与学情　" + (b.trace.context ? "是" : "否"),
+          "模型概括（待教师核实）　" + b.trace.summary,
+          "未通过核验　" + b.trace.discarded,
+        ]
+      : ["本地规则检查"]),
     "目标　" + b.target.goal,
     "受众　" + (b.target.group || "未填写"),
     "先备情况　" + (b.target.prior || "未填写"),
@@ -399,15 +416,30 @@ export function report(b: Batch) {
     ...b.items.map((x) =>
       [
         "## " + x.status + " · " + x.title,
-        "引用 [" +
-          (b.refs.findIndex((p) => p.id === x.source) + 1) +
-          "]" +
-          (x.related
-            ? " [" + (b.refs.findIndex((p) => p.id === x.related) + 1) + "]"
-            : "") +
-          "　" +
-          x.rule,
+        x.links
+          ? x.links
+              .map(
+                (y) =>
+                  "引用 [" +
+                  (b.refs.findIndex((p) => p.id === y.source) + 1) +
+                  "] · 原文起点 " +
+                  (y.start + 1) +
+                  "　" +
+                  y.quote,
+              )
+              .join("\n\n") +
+            "　" +
+            x.rule
+          : "引用 [" +
+            (b.refs.findIndex((p) => p.id === x.source) + 1) +
+            "]" +
+            (x.related
+              ? " [" + (b.refs.findIndex((p) => p.id === x.related) + 1) + "]"
+              : "") +
+            "　" +
+            x.rule,
         x.reason,
+        x.caution && "尚需核实　" + x.caution,
         "原稿　" + (x.before || "空"),
         "拟议补充　" + x.proposal,
         x.after && "曾采纳全文　" + x.after,

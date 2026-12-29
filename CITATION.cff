@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "引用工作台时请注明软件版本。涉及模型审阅时请另列模型、材料版次与使用日期。"
+type: software
+title: "生物学教学工作台"
+authors:
+  - name: "Golden2002"
+    website: "https://github.com/Golden2002"
+version: "3.5.0"
+date-released: "2026-12-29"
+repository-code: "https://github.com/Golden2002/biology-teaching-studio"
+url: "https://github.com/Golden2002/biology-teaching-studio/releases/tag/v3.5.0"
+license-url: "https://github.com/Golden2002/biology-teaching-studio/blob/v3.5.0/LICENSE"

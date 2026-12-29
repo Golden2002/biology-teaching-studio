@@ -12,6 +12,9 @@ import { pages, enabled, checkExtras } from "./practice";
 import { Planner, Production } from "./planner";
 import { Review } from "./review";
 import { validateReview } from "./evidence";
+import { ModelSettings } from "./model-tools";
+import { verifyTrace } from "./inference";
+import { validateBoards } from "./scene";
 import { validateDemos } from "./demo";
 import { SlideTools } from "./material-tools";
 import "./workbook.css";
@@ -1083,6 +1086,7 @@ export default function Studio() {
             notes: clone(l.notes || []),
             aims: clone(l.aims || []),
             demos: clone(l.demos || []),
+            boards: clone(l.boards || []),
             reviews: clone(l.reviews || []),
             passages: clone(l.passages || []),
             pageSources: clone(l.pageSources || {}),
@@ -1289,6 +1293,8 @@ export default function Studio() {
           for (const row of [l, ...l.versions]) {
             validateReview(row);
             validateDemos(row);
+            row.reviews?.forEach(verifyTrace);
+            validateBoards(row.boards);
           }
       if (
         confirm(
@@ -1417,6 +1423,7 @@ export default function Studio() {
           {nav("notebook", "教学笔记本", BookOpen)}
           {nav("experience", "教学经验库", Lightbulb)}
           {nav("templates", "课时模板", Layers)}
+          <ModelSettings nav />
         </div>
         <div className="side-section">
           <div className="side-title">
@@ -2596,6 +2603,7 @@ export default function Studio() {
                                   notes: v.notes || [],
                                   aims: v.aims || [],
                                   demos: v.demos || [],
+                                  boards: v.boards || [],
                                   reviews: v.reviews || [],
                                   passages: v.passages || [],
                                   pageSources: v.pageSources || {},

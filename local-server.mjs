@@ -31,7 +31,7 @@ const server = createServer(async (req, res) => {
       "Cache-Control": "no-store",
       "Referrer-Policy": "no-referrer",
       "Content-Security-Policy":
-        "default-src 'self'; script-src 'self' 'sha256-eJ87aFJ8cmWbriWOlsb4YMWJkbTu+iPSINbQ8hn4JTs='; worker-src 'self' blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+        "default-src 'self'; script-src 'self' 'sha256-NRIDJ66RFC7D7m2IOox1FV2q/wpekbZoNNWaDgzE+V0=' 'sha256-eJ87aFJ8cmWbriWOlsb4YMWJkbTu+iPSINbQ8hn4JTs='; worker-src 'self' blob:; connect-src 'self' https: http://127.0.0.1:* http://localhost:* http://[::1]:*; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
     });
     res.end(req.method === "HEAD" ? undefined : data);
   } catch {

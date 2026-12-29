@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { CanvasEditor } from "./canvas-editor";
 import { blankDemo, demoHTML, Demo } from "./demo";
 import { enabled } from "./practice";
 import { uid, Lesson, Workspace } from "./model";
@@ -13,6 +14,7 @@ export function DemoStudio({
   edit: (fn: (l: Lesson) => void) => void;
   download: (n: string, t: string) => void;
 }) {
+  const [free, F] = useState(false);
   const [d, set] = useState<Demo>(() => l.demos?.[0] || blankDemo("plot")),
     [msg, M] = useState("");
   const [modified, dirty] = useState(false);
@@ -70,8 +72,27 @@ export function DemoStudio({
     dirty(false);
     M("已加入本课演示列表，原稿保留。");
   }
+  if (free)
+    return (
+      <CanvasEditor
+        l={l}
+        w={w}
+        edit={edit}
+        download={download}
+        back={() => F(false)}
+      />
+    );
   return (
     <div className="sourceReview">
+      <div className="freeEntry">
+        <div>
+          <h3>自由创作</h3>
+          <small>描述教学需求，或手动组合图形、变量、曲线和分步提问。</small>
+        </div>
+        <button className="button primary" onClick={() => F(true)}>
+          打开自由画布
+        </button>
+      </div>
       <div className="notebar">
         <h3>直观演示</h3>
         {l.demos?.length ? (

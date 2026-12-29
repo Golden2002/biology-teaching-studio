@@ -391,3 +391,149 @@
   width: auto;
   max-width: 100%;
 }
+
+.shell .modelSettings {
+  padding: 24px;
+  border: 1px solid #c7d9d2;
+  border-radius: 10px;
+  width: min(540px, 92vw);
+  max-height: 90dvh;
+  overflow: auto;
+  color: #203e33;
+  background: #fff;
+  white-space: normal;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.shell .modelSettings::backdrop {
+  background: #172e28a1;
+}
+.shell .modelSettings fieldset {
+  padding: 4px 0;
+  border: none;
+  min-width: 0;
+}
+.shell .modelSettings :is(small, p, code) {
+  color: #3c5e51;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.shell .modelSettings p {
+  margin: 10px 0;
+  font-size: 14px;
+}
+.shell .modelSettings code {
+  display: block;
+  background: #edf4f1;
+  font-size: 13px;
+  padding: 8px;
+  margin: 6px 0;
+}
+.shell .modelSettings h2 {
+  font-size: 21px;
+  margin: 0 auto 0 0;
+}
+.shell .modelSettings summary {
+  cursor: pointer;
+}
+.shell .modelSettings .link {
+  color: #176453;
+}
+.shell .modelSettings .toolrow {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.shell .modelPrompt,
+.shell .modelRecord,
+.shell .freeEntry {
+  background: #f1f6f3;
+  border: 1px solid #cfe0d7;
+  border-radius: 6px;
+  padding: 14px 16px;
+  margin: 16px 0;
+}
+.shell .modelPrompt .notebar,
+.shell .freeEntry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.shell .semanticPanel {
+  border-top: 1px solid #c9d9d0;
+  padding-top: 16px;
+  margin-top: 18px;
+}
+.shell .sourceReview pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: white;
+  padding: 10px;
+  border: 1px solid #dae6df;
+  max-height: 350px;
+  overflow: auto;
+  font-size: 13px;
+}
+.shell .boardStudio .boardGrid {
+  display: grid;
+  grid-template-columns: minmax(236px, 32%) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.shell .boardStudio .boardGrid > * {
+  min-width: 0;
+}
+.shell .boardStudio .boardShow {
+  position: sticky;
+  top: 12px;
+}
+.shell .boardStudio .boardForm {
+  padding: 12px 14px;
+  background: #f6f9f7;
+  border: 1px solid #d9e4dd;
+  border-radius: 6px;
+}
+.shell .boardStudio .boardForm details {
+  border-top: 1px solid #cfdfd6;
+}
+.shell .boardStudio .boardForm .ranges {
+  display: flex;
+  gap: 8px;
+}
+.shell .boardStudio .ranges label {
+  flex: 1;
+}
+.shell .boardStudio .boardForm input[type="color"] {
+  padding: 2px;
+  height: 42px;
+}
+.shell .boardStudio .sourceReview iframe,
+.shell .boardStudio .boardShow iframe {
+  min-height: clamp(450px, 65vh, 680px);
+}
+.shell .boardStudio .toolrow > select {
+  width: auto;
+  max-width: 100%;
+  flex: 1 1 150px;
+}
+.shell .boardStudio .toolrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.shell .boardStudio .modelRecord label {
+  padding: 4px;
+}
+@media (max-width: 960px) {
+  .shell .boardStudio .boardGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shell .boardStudio .boardShow {
+    position: static;
+  }
+  .shell .modelSettings {
+    padding: 15px;
+  }
+}

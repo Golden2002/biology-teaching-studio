@@ -1,22 +1,41 @@
-# 教学工作台 v3.4.0 使用指南
+# 教学工作台 v3.5.0 使用指南
 
 ## 一次安装，日常离线使用
 
-整个压缩包解压至固定目录，例如 D 盘的 TeachingStudio 文件夹。先在电脑上安装 [Node.js 24](https://nodejs.org/)，在终端运行 `node -v` 确认显示 v24.x。解压后应能看到同级的 dist、app、package.json 和 local-server.mjs。
+下载 [biology-teaching-studio-v3.5.0.zip](https://github.com/Golden2002/biology-teaching-studio/releases/download/v3.5.0/biology-teaching-studio-v3.5.0.zip)。请选择这个同名附件。GitHub 的 Source code 附件需要按下一节编译。旧版用户请先导出记录和附件，退出旧版，再将新包解压到新目录。升级前不要清除浏览器数据。
+
+可以对照[发行说明](https://github.com/Golden2002/biology-teaching-studio/releases/tag/v3.5.0)中的 SHA-256 核对下载文件。在下载目录运行对应命令。
+
+| 系统 | 校验命令 |
+| --- | --- |
+| Windows PowerShell | `Get-FileHash .\biology-teaching-studio-v3.5.0.zip -Algorithm SHA256` |
+| macOS | `shasum -a 256 biology-teaching-studio-v3.5.0.zip` |
+| Linux | `sha256sum biology-teaching-studio-v3.5.0.zip` |
+
+将整个压缩包解压至固定目录，例如 D 盘的 TeachingStudio 文件夹。先在电脑上安装 [Node.js 24](https://nodejs.org/)，在终端运行 `node -v` 确认显示 v24.x。解压后应能看到同级的 dist、app、package.json 和 local-server.mjs。
 
 - Windows 用户双击 `start-windows.cmd`，在浏览器打开 [http://127.0.0.1:4173/](http://127.0.0.1:4173/)。如果 Windows 隐藏了扩展名，启动文件可能只显示为 start-windows。请保留终端窗口。
 - macOS、Linux 或使用终端的 Windows 用户可在该目录运行 `node local-server.mjs`，然后打开同一地址。
-- 确认已保存，关闭页面后在终端按 Ctrl+C 停止服务。下次重复启动即可。离线版不请求模型、账号或远程存储。外部链接仍需要相应的网络访问权限。
+- 确认已保存，关闭页面后在终端按 Ctrl+C 停止服务。下次重复启动即可。基础功能可离线使用。模型请求由教师主动发起，使用外部 API 时，相应正文将发送至指定服务。外部链接仍需要相应的网络访问权限。
 - 不要直接打开 dist/index.html。浏览器把 127.0.0.1、localhost 和不同端口视为不同的存储位置。本包固定监听 127.0.0.1 的 4173 端口。端口被占用时请先检查自己是否已经启动过工作台。
 
-### 下载并自行编译
+### 首次启动与检查
 
-到 [v3.4.0 发行页](https://github.com/Golden2002/biology-teaching-studio/releases/tag/v3.4.0) 下载命名为 biology-teaching-studio-v3.4.0.zip 的附件即可直接运行。GitHub 自动打包的 Source code 和 Code → Download ZIP 只含源码，需先编译。也可以克隆指定版本。
+1. 保持本地服务终端开启。用同一浏览器配置访问固定地址。新库会显示示例课时，升级用户请先核对原有目录及笔记。
+2. 新建一条名称便于辨认的测试手记并保存。刷新后确认还能找到。若记录消失，先检查配置、隐私模式、端口及网站存储权限，暂勿导入或覆盖。
+3. 若提示 `Missing dist/index.html`，检查下载的包是否正确、文件是否解压完整。若提示端口被占用，请先确认旧服务是否还在运行，避免同时运行两个版本。Windows 找不到 node 时，请安装 Node.js 24 后重新打开终端。
+4. 可在不安装模型的情况下使用资料、规则检查和演示编辑。要进行语义审阅或按描述生成演示，请按[模型配置指南](MODEL-GUIDE.md)设置。
+
+### 从源码构建
+
+如使用 Git，在空目录中获取本次版本。已有本版解压目录的读者可跳过这一步。
 
 ```sh
-git clone --depth 1 --branch v3.4.0 https://github.com/Golden2002/biology-teaching-studio.git
+git clone --branch v3.5.0 --depth 1 https://github.com/Golden2002/biology-teaching-studio.git
 cd biology-teaching-studio
 ```
+
+带 dist 的完整包无需编译即可启动。如果修改了源码，请先备份已保存的记录和原始附件。
 
 在 package.json 所在目录打开终端，执行以下命令。首次安装依赖通常需要联网。
 
@@ -31,7 +50,7 @@ Windows PowerShell 限制脚本运行时，将 npm 写成 npm.cmd。编译将重
 
 ## 教学设计审阅与交互演示
 
-[选取课程依据、采纳与拒绝建议、制作课堂演示](REVIEW-GUIDE.md)。已保存的摘录、决定和演示内容随课时保存与归档。
+[本机模型、个人 API、语义审阅和自由画布](MODEL-GUIDE.md) · [选取课程依据、采纳与拒绝建议、制作课堂演示](REVIEW-GUIDE.md)。已保存的摘录、决定和演示内容随课时保存与归档。
 
 ## 从一次观察到下一节课
 

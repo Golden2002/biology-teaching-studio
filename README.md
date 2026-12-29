@@ -2,28 +2,36 @@
 
 教师可以从一个问题、一份讲义、一套已有课件或一场讲座开始备课。工作台把教学设计、材料、提问、授课顺序和课后观察放在同一份备课记录里。中学生物、AP Biology、IBDP Biology 和公益科普可以共用这套流程。仓库随附的教学方法论文档主要面向上海高中生物学，其他课程需要自行提供适用的教材和课程标准。
 
-**独立本地版 v3.4.0**　[版本说明](CHANGELOG.md) · [参考文献与软件来源](REFERENCES.md) · [教学方法论](docs/README.md) · [许可](LICENSE)
+**[下载 v3.5.0 完整运行包](https://github.com/Golden2002/biology-teaching-studio/releases/download/v3.5.0/biology-teaching-studio-v3.5.0.zip)** · [GitHub 发行页与校验值](https://github.com/Golden2002/biology-teaching-studio/releases/tag/v3.5.0)
+
+[本地部署与迁移](LOCAL-GUIDE.md) · [配置本机模型或个人 API](MODEL-GUIDE.md) · [审阅与演示](REVIEW-GUIDE.md)
+
+独立本地版可脱离在线站点运行。安装 Node.js 24 后，解压完整运行包，Windows 双击 `start-windows.cmd`。macOS 或 Linux 在解压目录执行 `node local-server.mjs`。访问 [本机工作台](http://127.0.0.1:4173/)。首次试用建议先打开「制作物料 → 直观演示 → 打开自由画布 → 细胞尺度课例」，无需密钥。
+
+**项目资料**　[版本说明](CHANGELOG.md) · [参考文献与软件来源](REFERENCES.md) · [教学方法论](docs/README.md) · [许可](LICENSE)
 
 ## 本版重点
 
-- **依据审阅**　先在「备课设计」保存目标。在「依据审阅」中从教材、课标、PPTX、笔记或课堂经验选取片段。对照活动与评价，查看原文、出处、建议理由和改动前后全文。允许逐条拒绝、编辑后采纳及有条件撤回。
-- **直观演示**　在「制作物料」中用自己的数据绘制可逐点展示的曲线，比较双室扩散过程，或编排分步推演。导出可离线放映的 HTML。无需向学生提供工作台或教师笔记。
-- **从 v3.2.0 升级**　此次公开版本同时包含教学笔记本、系列课程经验继承、目标追踪、PPTX 局部修订与教师稿、学习单导出。详见[本地使用指南](LOCAL-GUIDE.md)。
+- **模型设置**　优先使用本机 Ollama。也可在侧栏配置自己的 Chat Completions 兼容 API。密钥仅在当前页面内存中使用。外部服务可能收费，确认请求前请检查接口地址和正文。
+- **跨材料语义审阅**　从教材、课标、课件、笔记或课堂经验中选取原文，对照目标、活动和评价。每条模型建议须通过两段或以上引文的逐字核对。教师可以修改后采纳、拒绝或保留待定。仍可单独运行本地规则。
+- **自由画布**　从空白开始绘制，或者描述想让学生观察、调节、推理的内容。对照候选稿逐层取舍，保存版本，导出可编辑 JSON 与离线 HTML。保留数据曲线、双室扩散和分步推演。
 
-[完整操作与核验步骤](REVIEW-GUIDE.md) · [下载含预编译文件的完整包](https://github.com/Golden2002/biology-teaching-studio/releases/tag/v3.4.0)
+| 想完成的工作 | 是否需要模型 | 数据去向 |
+| --- | --- | --- |
+| 备课、笔记、课件修订、规则核对、手工编辑画布 | 无需 | 记录保存在本机浏览器，下载文件由教师保管 |
+| 联读教材和课件，按要求生成或修改演示 | 选用本机 Ollama | 浏览器直连本机模型服务，模型需另行下载 |
+| 用个人 API 执行上述模型任务 | 选用兼容接口 | 核对地址并确认后，浏览器将请求直接发送给所选服务，可能计费 |
 
-审阅按用户选择的文字和规则运行，可能漏掉同义表达、跨页条件和图像证据。不会自行下载教材或判定教学正确性。文件在浏览器解析。个人记录、引文、回收站与备份不要提交到公共仓库。
+打开「模型设置」，选择服务，点击「测试连接」和「本次使用」。测试使用独立的示例请求。更换服务前请核对其使用条款、访问来源及数据留存政策。工作台不自动转用外部 API。
 
-## 在本机启动
+模型可能误读原意、遗漏图示或给出错误公式。请复核原件并试放。不要把个人记录、引文、回收站或备份提交到公共仓库。
 
-**已下载含 dist 的完整包**　安装 Node.js 24 后，在 Windows 双击 start-windows.cmd，或在项目目录运行 `node local-server.mjs`。打开 [http://127.0.0.1:4173/](http://127.0.0.1:4173/)。无需安装项目依赖。详见[本地运行、备份和操作指南](LOCAL-GUIDE.md)。
+## 从源码构建
 
-**从源码构建**
-
-安装 Node.js 24、npm 和 Git，然后依次执行
+GitHub 的 Code → Download ZIP 和 Source code 压缩包不含 dist。下载源码后可在解压目录从 `npm ci` 开始。使用 Git 获取固定版本时请执行以下命令，需要 Node.js 24 和 npm。
 
 ```sh
-git clone --branch v3.4.0 --depth 1 https://github.com/Golden2002/biology-teaching-studio.git
+git clone --branch v3.5.0 --depth 1 https://github.com/Golden2002/biology-teaching-studio.git
 cd biology-teaching-studio
 npm ci
 npm test
@@ -79,6 +87,8 @@ npm start
 | 逐页审阅 → 导出 Markdown | 目标、教学设计和逐页字段 | 零页也可导出已填目标与设计 |
 | 资料 → 课件核对与局部修订 | PPTX 修订副本、修改清单 | 仅替换可定位的单行文字，保留附件原件 |
 | 制作物料 | DOCX、Markdown | 预览后区分教师稿与学生学习单 |
+| 依据审阅 | 带原文和决定的 Markdown | 仅供教师复核，请勿直接分发 |
+| 直观演示 → 自由画布 | 离线 HTML、可编辑 JSON | 公开说明、图层、揭示文字与来源可能随稿交付，先试放 |
 | 教学笔记本 | 单篇 Markdown | 版本历史与设置另见 JSON 工作台备份 |
 | 授课清单 → 导出教师清单 | 本场次的顺序、材料引用、位置、可见范围和核对状态 | 略过环节仅列标题。可能包含教师备注和链接，请勿直接发给学生 |
 | 概念分析 → 导出 | 所选班级的标注、概念关系和观察摘要 | 只在已有页面时可用 |
@@ -93,8 +103,14 @@ npm start
 
 - [教育目的与教育生成](docs/教育目的与教育生成.md)分别说明教育目的与教学方法。总纲含原典、译本及研究文献。其余资料见[方法论目录](docs/README.md)和[课时设计与复盘](docs/课时设计与复盘.md)。
 - [文献及代码出处](REFERENCES.md)区分学术依据、软件设计参考与实际依赖。功能测试不验证教学效果。
-- `npm run dev` 使用本地 5173 端口，与 4173 端口的记录分开。`npm test` 执行概念、存储、备课、经验作用范围、目标与物料隔离回归测试。`npm run build` 执行 TypeScript 检查和 Vite 构建。
+- `npm run dev` 使用本地 5173 端口，与 4173 端口的记录分开。`npm test` 执行概念、存储、备课、经验作用范围、目标、物料隔离、模型请求、引文与画布回归测试。`npm run build` 执行 TypeScript 检查和 Vite 构建。
 - `app/teaching-notes.tsx` 从总纲 Markdown 读取展开内容。修改总纲章节时，请同步检查标题、目录和页面摘要。
+
+## 如何引用
+
+Golden2002. (2026). *生物学教学工作台* (Version 3.5.0) [Computer software]. GitHub. [固定发行版](https://github.com/Golden2002/biology-teaching-studio/releases/tag/v3.5.0)
+
+机器可读条目见 [CITATION.cff](CITATION.cff)。需要复核教学建议时，请另列实际材料版次与页码、模型版本和教师采纳情况。
 
 ## 许可
 

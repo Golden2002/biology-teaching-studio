@@ -12,7 +12,7 @@ export type Demo = {
   refs: string[];
   date: string;
 };
-export type DemoExtras = { demos?: Demo[] };
+export type DemoExtras = { demos?: Demo[]; boards?: import("./scene").Board[] };
 export function blankDemo(type: Demo["type"]): Demo {
   const base = {
     id: "",

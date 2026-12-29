@@ -1,6 +1,6 @@
 # 参考文献与软件来源
 
-本文对应生物学教学工作台 v3.4.0。网络资料核对日期为 2026-12-29。下列“在本项目中的用途”是项目的设计判断，文献作者并未验证本软件或给出统一的每页概念数。
+本文对应生物学教学工作台 v3.5.0。本次发布资料核对日期为 2026-12-29。下列“在本项目中的用途”是项目的设计判断，文献作者并未验证本软件或给出统一的每页概念数。
 
 ## 教育目的与教学方法
 
@@ -25,14 +25,18 @@
 审阅中的动作词、限定语、词项匹配和差异提醒均为软件作者设计的启发式规则。上述研究提供设计依据，并未检验本项目的识别准确率。双室模型由等体积假设与守恒关系直接推导，方程与局限见[使用指南](REVIEW-GUIDE.md)。
 
 
+## 生成结果的引文与人工复核
+
+11. Gao, T., Yen, H., Yu, J., & Chen, D. (2023). Enabling large language models to generate text with citations. In *Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing* (pp. 6465–6488). Association for Computational Linguistics. [DOI](https://doi.org/10.18653/v1/2023.emnlp-main.398) · [论文与材料](https://aclanthology.org/2023.emnlp-main.398/)。该论文将引文质量纳入生成结果评价。本版用它说明验证边界，未运行 ALCE 基准。程序只核对来源编号、引文及其位置。引文能否支持推断、是否遗漏限制条件以及结论能否用于当前学生，均由教师复核。
+
 ## 参考项目与代码定位
 
-**THU-MAIC. (2026). [OpenMAIC](https://github.com/THU-MAIC/OpenMAIC/tree/99fbc8383f8a7ebbb728e5448d562124b6d6067d) [Computer software]. GitHub.** 研究基准为提交 `99fbc8383f8a7ebbb728e5448d562124b6d6067d`，使用该提交的[许可证](https://github.com/THU-MAIC/OpenMAIC/blob/99fbc8383f8a7ebbb728e5448d562124b6d6067d/LICENSE)。本次借鉴交互和保存设计，未引入其运行时或复制下列模块。
+**THU-MAIC. (2026). [OpenMAIC](https://github.com/THU-MAIC/OpenMAIC/tree/99fbc8383f8a7ebbb728e5448d562124b6d6067d) [Computer software]. GitHub.** 研究基准为提交 `99fbc8383f8a7ebbb728e5448d562124b6d6067d`，其源码采用该提交的 [MIT 许可证](https://github.com/THU-MAIC/OpenMAIC/blob/99fbc8383f8a7ebbb728e5448d562124b6d6067d/LICENSE)。本次借鉴交互和保存设计，未引入其运行时或复制下列模块。
 
 | 源码定位 | 本项目采纳的设计判断 | 实现边界 |
 | --- | --- | --- |
 | [导入与备注处理，L35–82](https://github.com/THU-MAIC/OpenMAIC/blob/99fbc8383f8a7ebbb728e5448d562124b6d6067d/lib/import/slides-to-scenes.ts#L35-L82) | 教师明确记录展示对象和揭示时机 | 不解析 PPTX 备注，不自动投影 |
-| [课时编辑历史，L1–56](https://github.com/THU-MAIC/OpenMAIC/blob/99fbc8383f8a7ebbb728e5448d562124b6d6067d/lib/edit/course-timeline.ts#L1-L56) | 保留原稿，允许教师回看旧版 | 使用快照和独立副本，未实现逐操作撤销栈 |
+| [课时编辑历史，L1–56](https://github.com/THU-MAIC/OpenMAIC/blob/99fbc8383f8a7ebbb728e5448d562124b6d6067d/lib/edit/course-timeline.ts#L1-L56) | 保留原稿，允许教师回看旧版 | 课时使用快照和独立副本。自由画布另有编辑撤销和重做 |
 | [保存差异，L1–70](https://github.com/THU-MAIC/OpenMAIC/blob/99fbc8383f8a7ebbb728e5448d562124b6d6067d/lib/course-saving/course-edit-plan.ts#L1-L70) | 以已知版本为基准，发现冲突时避免覆盖 | 本地数据库按修订号保护整份记录，不自动合并并发编辑 |
 
 - Learning Equality. [Kolibri, Lessons](https://kolibri.readthedocs.io/en/latest/coach/lessons.html) · [代码库](https://github.com/learningequality/kolibri)。参考课堂、分组和活动组织。未集成该项目。
@@ -49,6 +53,32 @@ PPTX 和 DOCX 的 ZIP 容器读写使用 [fflate 0.8.2](https://github.com/101ar
 
 运行时使用 [React 与 React DOM](https://github.com/facebook/react) 和 [Lucide React](https://github.com/lucide-icons/lucide)。开发与测试使用 [TypeScript](https://github.com/microsoft/TypeScript)、[Vite](https://github.com/vitejs/vite)、[fake-indexeddb](https://github.com/dumbmatter/fakeIndexedDB)、[Prettier](https://github.com/prettier/prettier) 和 [React 类型声明](https://github.com/DefinitelyTyped/DefinitelyTyped)。完整版本、来源与校验值见 [package-lock.json](package-lock.json)。各依赖保留自身许可证，项目许可仅覆盖项目原创内容。
 
+## 模型接口与验证环境
+
+### 协议与模型
+
+- Ollama. (n.d.). [Generate a chat message](https://docs.ollama.com/api/chat) · [Structured outputs](https://docs.ollama.com/capabilities/structured-outputs) · [FAQ](https://docs.ollama.com/faq) · [源代码](https://github.com/ollama/ollama)。用于核对请求格式、结构化输出、本机限制与来源配置。界面预设 [qwen3:4b](https://ollama.com/library/qwen3:4b)，模型需另行下载。
+- OpenAI. (n.d.). [Chat Completions API, Create chat completion](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create)。用作自定义接口字段的参考。仅对接非流式文本请求和兼容的 JSON 返回结构。未嵌入服务商 SDK，不要求使用特定供应商。
+- Yang, A., Li, A., Yang, B., Zhang, B., Hui, B., Zheng, B., et al. (2025). *Qwen3 technical report*. arXiv, 2505.09388. [DOI](https://doi.org/10.48550/arXiv.2505.09388) · [原始模型卡](https://huggingface.co/Qwen/Qwen3-1.7B) · [Qwen3 项目](https://github.com/QwenLM/Qwen3)。用于辨明模型系列，不据此推断教学适用性。
+
+### 仅用于本次验证
+
+| 项目 | 定位和用途 |
+| --- | --- |
+| Unsloth. [Qwen3-1.7B-GGUF](https://huggingface.co/unsloth/Qwen3-1.7B-GGUF) | 采用 Q4_K_M 量化权重，使用模拟材料测试跨材料推理和演示生成 |
+| WithCatAI. [node-llama-cpp 3.22.5](https://www.npmjs.com/package/node-llama-cpp/v/3.22.5) · [代码](https://github.com/withcatai/node-llama-cpp) | 在临时测试环境中以本机 HTTP 适配器调用模型，分别模拟两种接口 |
+| ggml-org. [llama.cpp](https://github.com/ggml-org/llama.cpp) | 上述验证使用的底层推理引擎 |
+| jsdom. [jsdom](https://github.com/jsdom/jsdom) | 在模拟浏览器环境中复核工作流，不代表已在每种浏览器中试用 |
+
+以上工具和权重未随工作台分发。没有使用真实学生记录、付费 API 或默认 4B 模型进行该项验证。生成稿可能出现重复图形和越界，仍需教师试放。
+
+### 工作台的实现与核验入口
+
+- [模型请求及逐字引文验证](app/inference.ts) · [设置与请求预览](app/model-tools.tsx) · [模型和图形测试](test-model.mjs)
+- [画布编辑](app/canvas-editor.tsx) · [受限表达式与播放器](app/scene.ts) · [本地启动服务](local-server.mjs)
+
 ## 本版软件引用
 
-Golden2002. (2026). *生物学教学工作台* (v3.4.0) [Computer software]. GitHub. [固定版本](https://github.com/Golden2002/biology-teaching-studio/tree/v3.4.0)。引用个人分析结果时请另列实际选用的教材版次、课程标准条款、课件版本与页码。
+Golden2002. (2026). *生物学教学工作台* (Version 3.5.0) [Computer software]. GitHub. [发行版](https://github.com/Golden2002/biology-teaching-studio/releases/tag/v3.5.0) · [对应源码](https://github.com/Golden2002/biology-teaching-studio/tree/v3.5.0) · [CITATION.cff](CITATION.cff)
+
+引用教学分析时，请同时记录材料题名、作者或编制机构、版次、页码或条目、课件版本与对象、模型标识、调用日期和采纳情况。私有材料只保留必要的定位信息。转引原典时请直接核对所用版本。模型建议和试教前的设计判断应当与学生的实际表现分开报告。

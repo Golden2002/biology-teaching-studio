@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useRef } from "react";
 import type { Lesson } from "./model";
+import { SemanticPanel } from "./model-tools";
 import { uid } from "./model";
 import { pages, enabled } from "./practice";
 import {
@@ -218,6 +219,9 @@ export function Review({ l, w, edit, download, go }: Props) {
         after: "",
       })),
     };
+    commitBatch(b);
+  }
+  function commitBatch(b: Batch) {
     if (JSON.stringify(b).length > 110000)
       return M("该批次文字过多，请分批审阅。");
     edit((d) => (d.reviews ??= []).unshift(b));
@@ -261,7 +265,7 @@ export function Review({ l, w, edit, download, go }: Props) {
         </button>
       </div>
       <p>
-        先选一项目标，再选择原文。仅核对所选片段和该项目标的设计。匹配使用中英文词语和规则，不判定科学正误或课标达成。
+        先选一项目标，再选择原文。仅核对所选片段和该项目标的设计。可用本地规则检查，也可由模型进行跨材料语义审阅。
       </p>
       {a ? (
         <>
@@ -513,12 +517,23 @@ export function Review({ l, w, edit, download, go }: Props) {
           disabled={!a || invalid || !selectedRefs.length || busy}
           onClick={run}
         >
-          按所选依据审阅
+          仅用本地规则检查
         </button>
         <button className="link" onClick={() => S([])}>
           取消全选
         </button>
       </div>
+      <SemanticPanel
+        key={a?.id}
+        a={a}
+        refs={selectedRefs}
+        disabled={invalid || busy}
+        save={(b) => {
+          if (JSON.stringify(b).length > 110000)
+            throw Error("记录过长，请精简材料后再试。");
+          commitBatch(b);
+        }}
+      />
       <p role="status">{msg}</p>
       <small>
         文件摘录保存的是选取时的版本。重新读取原件可核对指纹和文字。再次运行会生成新记录，旧决定仍可查阅。教师审阅记录包含原文和学情，请勿直接分发。
@@ -546,7 +561,8 @@ export function Review({ l, w, edit, download, go }: Props) {
           >
             {history.map((b) => (
               <option key={b.id} value={b.id}>
-                {b.date} · {b.target.goal} · {b.id.slice(0, 5)}
+                {b.trace ? "模型" : "规则"} · {b.date} · {b.target.goal} ·{" "}
+                {b.id.slice(0, 5)}
               </option>
             ))}
           </select>
@@ -555,6 +571,23 @@ export function Review({ l, w, edit, download, go }: Props) {
             项，待决定 {batch.items.filter((i) => i.status === "待决定").length}{" "}
             项
           </p>
+          {batch.trace && (
+            <div className="modelRecord">
+              <strong>
+                {batch.trace.provider} · {batch.trace.name} ·{" "}
+                {batch.trace.version}
+              </strong>
+              <p>
+                教师要求　{batch.trace.focus || "常规审阅"}　·　
+                {batch.trace.context ? "包含受众与学情" : "未发送受众与学情"}
+              </p>
+              <p>模型概括（待核实）　{batch.trace.summary}</p>
+              <small>
+                逐字核对仅证明引文存在，不保证推论成立。剔除未通过核验的建议{" "}
+                {batch.trace.discarded} 条。
+              </small>
+            </div>
+          )}
           {stale(current, batch) && (
             <p className="attention">
               目标已移除或设计经过修改。为保护现稿，请按当前内容重新审阅。
@@ -567,6 +600,13 @@ export function Review({ l, w, edit, download, go }: Props) {
             const p = batch.refs.find((x) => x.id === item.source)!;
             const related = batch.refs.find((x) => x.id === item.related);
             const changed =
+              (item.links?.some(
+                (y) =>
+                  !list.some((z) => z.id === y.source) ||
+                  status(batch.refs.find((z) => z.id === y.source)!),
+              )
+                ? "引文来源变化，请重审"
+                : "") ||
               (related &&
                 (status(related) ||
                   (!list.some((x) => x.id === related.id)
@@ -578,6 +618,7 @@ export function Review({ l, w, edit, download, go }: Props) {
               <DecisionRow
                 key={batch.id + "-" + i + "-" + item.status}
                 item={item}
+                refs={batch.refs}
                 p={p}
                 related={related}
                 problem={
@@ -602,6 +643,7 @@ export function Review({ l, w, edit, download, go }: Props) {
 }
 function DecisionRow({
   item: x,
+  refs,
   p,
   related,
   problem,
@@ -609,6 +651,7 @@ function DecisionRow({
   apply,
 }: {
   item: Decision;
+  refs: Passage[];
   p: Passage;
   related?: Passage;
   problem: string;
@@ -624,8 +667,27 @@ function DecisionRow({
       </small>
       <h3>{x.title}</h3>
       <p>{x.reason}</p>
-      <Cite p={p} />
-      {related && <Cite p={related} />}
+      {x.links ? (
+        <>
+          {x.links.map((y) => {
+            const source = refs.find((r) => r.id === y.source)!;
+            return (
+              <div key={y.source}>
+                <blockquote>「{y.quote}」</blockquote>
+                <Cite p={source} />
+              </div>
+            );
+          })}
+          <p>
+            <strong>尚需核实</strong>　{x.caution}
+          </p>
+        </>
+      ) : (
+        <>
+          <Cite p={p} />
+          {related && <Cite p={related} />}
+        </>
+      )}
       <p>
         原稿 · {fields[x.field]}　{x.before || "空"}
       </p>

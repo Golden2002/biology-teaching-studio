@@ -48,3 +48,17 @@ attachments/
 *.png
 *.jpg
 *.jpeg
+
+# Editable scenes, local configuration, model weights and network logs.
+*.json
+!package.json
+!package-lock.json
+!tsconfig.json
+*.gguf
+*.safetensors
+*.db3
+*.har
+*.bak
+*.tar.gz
+*.crt
+*.keychain
