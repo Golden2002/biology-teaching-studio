@@ -1,6 +1,6 @@
 {
   "name": "biology-teaching-studio",
-  "version": "3.2.0",
+  "version": "3.4.0",
   "private": true,
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
@@ -10,20 +10,22 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "build": "tsc --noEmit && vite build",
-    "start": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
-    "test": "node test-analysis.mjs && node test-storage.mjs && node --test test-preparation.mjs"
+    "start": "node local-server.mjs",
+    "test": "node test-analysis.mjs && node test-storage.mjs && node --test test-preparation.mjs test-practice.mjs test-evidence.mjs"
   },
   "dependencies": {
+    "fflate": "0.8.2",
     "lucide-react": "^1.0.0",
+    "pdfjs-dist": "6.5.438",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
-    "typescript": "5.9.3",
-    "vite": "^8.0.0",
     "fake-indexeddb": "^6.2.0",
-    "prettier": "^3.6.2"
+    "prettier": "^3.6.2",
+    "typescript": "5.9.3",
+    "vite": "^8.0.0"
   }
 }

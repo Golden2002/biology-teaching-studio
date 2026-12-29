@@ -17,20 +17,24 @@ export type Session = {
   date: string;
   note: string;
 };
-export type Memo = {
+export type Memo = import("./practice").JournalMeta & {
+  title?: string;
   id: string;
   time: string;
   body: string;
   session?: string;
   topic?: string;
 };
-export type WorkExtras = {
-  runs?: Session[];
-  notes?: Memo[];
-  pinned?: boolean;
-  edited?: number;
-};
+export type WorkExtras = import("./evidence").Dossier &
+  import("./demo").DemoExtras &
+  import("./practice").PlanExtras & {
+    runs?: Session[];
+    notes?: Memo[];
+    pinned?: boolean;
+    edited?: number;
+  };
 export type Draft = {
+  entry?: import("./notebook").Intent;
   key: string;
   kind: string;
   run?: { id: string; step?: string };
@@ -133,7 +137,29 @@ export function findWork(w: Workspace, raw: string) {
       l.materials.forEach((m) =>
         add("资料", "materials", [m.name, m.note, m.url], m.id),
       );
-      l.notes?.forEach((n) => add("手记", "overview", [n.body, n.topic], n.id));
+      l.notes
+        ?.filter((n) => !n.trash)
+        .forEach((n) =>
+          add("手记", "overview", [n.title, n.tags, n.body, n.topic], n.id),
+        );
+      l.aims?.forEach((a) =>
+        add(
+          "教学目标",
+          "overview",
+          [
+            a.goal,
+            a.group,
+            a.prior,
+            a.standard,
+            a.activity,
+            a.question,
+            a.assessment,
+            a.criteria,
+            a.evidence,
+          ],
+          a.id,
+        ),
+      );
       l.runs?.forEach((r) =>
         add(
           "授课清单",

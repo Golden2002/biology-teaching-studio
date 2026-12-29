@@ -1,0 +1,393 @@
+.shell .book,
+.shell .planner,
+.shell .sheet {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.shell .book > .notebar h1 {
+  margin-right: auto;
+}
+.shell .planner,
+.shell .sheet {
+  background: #fff;
+  border: 1px solid #d4ded7;
+  border-radius: 6px;
+  padding: clamp(16px, 2vw, 30px);
+  margin-bottom: 17px;
+}
+.shell .planner h2,
+.shell .book h2 {
+  font-size: 21px;
+  line-height: 1.5;
+  margin: 0 auto 0 0;
+}
+.shell .planner h3,
+.shell .book h3 {
+  font-size: 17px;
+  margin: 7px auto 6px 0;
+}
+.shell .planner p,
+.shell .sheet p,
+.shell .rule p {
+  white-space: pre-line;
+  color: #394f46;
+  margin: 8px 0;
+}
+.shell .planner summary,
+.shell .book summary {
+  font-size: 14px;
+  font-weight: 600;
+  color: #28624d;
+  cursor: pointer;
+  padding: 8px 0;
+}
+.shell .planner details,
+.shell .book details {
+  margin: 12px 0;
+}
+.shell .planner article,
+.shell .sheet article,
+.shell .book .rule {
+  padding: 18px 0;
+  border-top: 1px solid #dce6e0;
+}
+.shell .planner article + .notebar {
+  margin-top: 12px;
+}
+.shell .planner small,
+.shell .sheet small,
+.shell .book small {
+  font-size: 13px;
+  line-height: 1.7;
+  color: #587267;
+}
+.shell .planner .callout,
+.shell .planner .tips,
+.shell .attention {
+  background: #edf4ef;
+  padding: 15px 20px;
+  border-left: 3px solid #779c87;
+  border-radius: 0 4px 4px 0;
+  margin: 14px 0 24px;
+}
+.shell .planner .tips {
+  padding-block: 5px;
+  font-size: 14px;
+}
+.shell .planner .tips div {
+  padding: 4px 0 9px;
+  border-top: 1px solid #d5e4da;
+}
+.shell .planner .attention {
+  background: #f6f2e8;
+  border-color: #c8a268;
+  font-size: 14px;
+}
+.shell .planner dl {
+  display: grid;
+  grid-template-columns: 105px minmax(0, 1fr);
+  gap: 7px;
+  font-size: 15px;
+  white-space: pre-wrap;
+}
+.shell .planner dt {
+  color: #61766d;
+}
+.shell .planner dd {
+  margin: 0;
+}
+.shell .toolrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px 15px;
+  margin: 10px 0;
+}
+.shell .toolrow select,
+.shell .toolrow input:not([type="checkbox"]) {
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 185px;
+  font-size: 15px;
+  height: 42px;
+  padding: 6px 10px;
+  border: 1px solid #c1d3c7;
+  background: white;
+  color: #213f34;
+}
+.shell .toolrow .link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: normal;
+  text-align: left;
+}
+.shell .filters {
+  gap: 6px;
+  border-bottom: 1px solid #b6c8c0;
+  padding: 0 0 9px;
+  margin: 17px 0 19px;
+}
+.shell .filters button {
+  padding: 7px 15px;
+  border-radius: 4px;
+  color: #3a5d50;
+  font-size: 15px;
+}
+.shell .filters button.chosen {
+  color: white;
+  background: #185649;
+}
+.shell .bookgrid {
+  display: grid;
+  grid-template-columns: minmax(230px, 30%) minmax(0, 1fr);
+  gap: 18px;
+}
+.shell .bookgrid .index {
+  overflow-y: auto;
+  max-height: 66vh;
+  padding-right: 6px;
+}
+.shell .index .finder {
+  margin-bottom: 12px;
+  padding: 3px 12px;
+  min-height: 43px;
+}
+.shell .rowNote {
+  display: grid;
+  gap: 3px;
+  max-width: 100%;
+  width: 100%;
+  border-top: 1px solid #d5e1db;
+  padding: 15px 12px;
+  text-align: left;
+}
+.shell .rowNote strong,
+.shell .rowNote small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.shell .rowNote.chosen,
+.shell .rowNote:hover {
+  background: #e2eee6;
+  box-shadow: inset 3px 0 #287360;
+}
+.shell .sheet {
+  min-height: 45vh;
+}
+.shell .sheet .toolrow small {
+  margin-right: auto;
+}
+.shell .sheet .noteText {
+  margin: 22px 0;
+  line-height: 1.95;
+  white-space: pre-wrap;
+  padding: 16px 0;
+  min-height: 120px;
+  border-block: 1px solid #dfe7e3;
+}
+.shell .choicegrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.shell .choicegrid label {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin: 9px 0;
+  font-size: 15px;
+}
+.shell .choicegrid input {
+  width: 16px;
+  height: 16px;
+  accent-color: #1d6650;
+  flex: none;
+}
+.shell .proof {
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.85;
+  margin: 12px 0;
+  padding: 18px 22px;
+  border: 1px solid #e1e4d9;
+  background: #fbfaf6;
+  white-space: pre-wrap;
+  overflow: auto;
+  max-height: 54vh;
+}
+.shell .planner .reading {
+  background: #f7faf7;
+  padding: 16px;
+  max-height: 54vh;
+  overflow: auto;
+  margin: 15px 0;
+}
+.shell .planner article.patch {
+  padding: 8px 0;
+}
+.shell .patch input {
+  width: 100%;
+  background: #fff;
+  padding: 9px;
+  border: 1px solid #d3e0d6;
+  color: #18322b;
+  font-size: 15px;
+}
+.shell .patch.changed input {
+  border-color: #b88b3e;
+}
+.shell .planner ins {
+  color: #155840;
+  font-weight: 600;
+}
+.shell .planner del {
+  color: #a04e39;
+}
+.shell .tabs {
+  overflow-x: auto;
+  gap: clamp(10px, 1.5vw, 26px);
+}
+.shell .tabs button {
+  flex: none;
+  white-space: nowrap;
+}
+.shell .notebar h2 {
+  flex-basis: auto;
+}
+.shell .nav-group {
+  flex-shrink: 0;
+}
+.shell .book .button,
+.shell .planner .button {
+  white-space: normal;
+}
+@media (max-width: 860px) {
+  .shell .bookgrid,
+  .shell .choicegrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .shell .bookgrid .index {
+    max-height: 29vh;
+    padding: 0;
+  }
+  .shell .index .rowNote {
+    padding: 9px 12px;
+  }
+  .shell .sheet {
+    min-height: 240px;
+  }
+  .shell .planner dl {
+    grid-template-columns: 80px minmax(0, 1fr);
+    gap: 9px;
+    font-size: 14px;
+  }
+  .shell .filters button {
+    font-size: 14px;
+    padding: 7px 10px;
+  }
+  .shell .planner .reading {
+    padding: 11px;
+  }
+  .shell .planner .tips,
+  .shell .planner .callout {
+    padding: 9px 12px;
+  }
+  .shell .toolrow {
+    gap: 9px 12px;
+  }
+  .shell .book .notebar h1,
+  .shell .planner .notebar h2 {
+    flex-basis: 100%;
+  }
+}
+.shell
+  .sourceReview
+  :is(input:not([type="checkbox"], [type="file"]), textarea, select) {
+  border: 1px solid #c1d3cb;
+  background: white;
+  color: #183e34;
+  padding: 10px;
+  font: inherit;
+  box-sizing: border-box;
+  border-radius: 4px;
+  max-width: 100%;
+  width: 100%;
+  min-width: 0;
+  margin: 5px 0 10px;
+  display: block;
+}
+.shell .sourceReview label {
+  display: block;
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.6;
+  color: #335648;
+  min-width: 0;
+}
+.shell .sourceReview label :is(textarea, input, select) {
+  font-weight: 400 !important;
+  line-height: 1.55 !important;
+}
+.shell .sourceReview .toolrow label {
+  flex: 1 1 200px;
+}
+.shell .sourceReview select {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.shell .sourceReview blockquote {
+  white-space: pre-wrap;
+  margin: 8px 0;
+  padding: 10px 15px;
+  border-left: 3px solid #a8bfb4;
+  background: #f1f6f3;
+}
+.shell .sourceReview iframe {
+  display: block;
+  width: 100%;
+  min-height: 620px;
+  border: 1px solid #cedad4;
+  border-radius: 5px;
+  margin: 12px 0;
+}
+.shell .sourceReview .reviewList {
+  max-height: 350px;
+  overflow: auto;
+  background: #f8fbfa;
+  padding: 0 15px;
+  margin: 10px 0 22px;
+}
+.shell .sourceReview .reviewList p {
+  max-height: 180px;
+  overflow: auto;
+}
+.shell .sourceReview .refLine {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  border-top: 1px solid #d6e0da;
+}
+.shell .sourceReview .refLine :is(input, button) {
+  margin-top: 13px;
+}
+.shell .sourceReview .citation {
+  margin: 3px 0;
+}
+.shell .sourceReview .attention {
+  color: #88442d;
+}
+.shell .sourceReview input[type="checkbox"] {
+  accent-color: #17614d;
+}
+.shell .sourceReview .toolrow {
+  margin: 10px 0;
+}
+.shell .sourceReview .notebar select {
+  width: auto;
+  max-width: 100%;
+}

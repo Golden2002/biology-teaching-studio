@@ -1,6 +1,6 @@
 # 参考文献与软件来源
 
-本文对应生物学教学工作台 v3.2.0。网络资料核对日期为 2026-12-29。下列“在本项目中的用途”是项目的设计判断，文献作者并未验证本软件或给出统一的每页概念数。
+本文对应生物学教学工作台 v3.4.0。网络资料核对日期为 2026-12-29。下列“在本项目中的用途”是项目的设计判断，文献作者并未验证本软件或给出统一的每页概念数。
 
 ## 教育目的与教学方法
 
@@ -20,6 +20,10 @@
 7. Novak, J. D., & Cañas, A. J. (2008). [*The theory underlying concept maps and how to construct and use them*](https://cmap.ihmc.us/Publications/ResearchPapers/TheoryUnderlyingConceptMaps) (Technical Report IHMC CmapTools 2006-01, Rev. 01-2008). Florida Institute for Human and Machine Cognition. 参考焦点问题、概念和连接词组成的命题。
 8. Sweller, J. (2010). Element interactivity and intrinsic, extraneous, and germane cognitive load. *Educational Psychology Review, 22*(2), 123–138. [DOI](https://doi.org/10.1007/s10648-010-9128-5) · [ERIC](https://eric.ed.gov/?id=EJ883815)。元素之间的依赖和先备基础需要一并考虑。按页计数属于便于教师复核的启发式规则。
 9. Black, P., & Wiliam, D. (2009). Developing the theory of formative assessment. *Educational Assessment, Evaluation and Accountability, 21*(1), 5–31. [DOI](https://doi.org/10.1007/s11092-008-9068-5) · [机构记录](https://kclpure.kcl.ac.uk/portal/en/publications/developing-the-theory-of-formative-assessment/)。课堂观察分开记录表现、干预、后续表现和下一次调整。
+10. Biggs, J. (1996). Enhancing teaching through constructive alignment. *Higher Education, 32*(3), 347–364. [DOI](https://doi.org/10.1007/BF00138871)。用于组织目标、学习活动与评价任务之间的对照。原论文讨论高等教育，移用于中学和公众教育时需要教师重新判断适用性。
+
+审阅中的动作词、限定语、词项匹配和差异提醒均为软件作者设计的启发式规则。上述研究提供设计依据，并未检验本项目的识别准确率。双室模型由等体积假设与守恒关系直接推导，方程与局限见[使用指南](REVIEW-GUIDE.md)。
+
 
 ## 参考项目与代码定位
 
@@ -37,6 +41,14 @@
 
 ## 本项目的依赖与版本
 
+Mozilla. (2026). [PDF.js](https://github.com/mozilla/pdf.js) (pdfjs-dist 6.5.438) [Computer software]. [npm 发行版本](https://www.npmjs.com/package/pdfjs-dist/v/6.5.438) · [Apache-2.0](https://github.com/mozilla/pdf.js/blob/master/LICENSE)。使用兼容构建和本地 Web Worker 提取 PDF 文字层。兼容构建包含 [core-js 3.51.0](https://github.com/zloirock/core-js/tree/v3.51.0)，单独保留其 MIT 许可。未从第三方示例复制演示场景。
+
+直观演示编辑器使用 React。离线播放器使用浏览器原生 JavaScript 和 SVG，未引入 GSAP、Remotion 或 three.js。原文提取、规则核对、采用记录和交互演示的项目实现分别见 [read-evidence.ts](app/read-evidence.ts)、[evidence.ts](app/evidence.ts)、[review.tsx](app/review.tsx)与 [demo.ts](app/demo.ts)。
+
+PPTX 和 DOCX 的 ZIP 容器读写使用 [fflate 0.8.2](https://github.com/101arrowz/fflate)（MIT）。页面关系定位、文本段校验、内容分发规则和 Word 文档生成由本项目实现。第三方运行时归属见 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)。
+
 运行时使用 [React 与 React DOM](https://github.com/facebook/react) 和 [Lucide React](https://github.com/lucide-icons/lucide)。开发与测试使用 [TypeScript](https://github.com/microsoft/TypeScript)、[Vite](https://github.com/vitejs/vite)、[fake-indexeddb](https://github.com/dumbmatter/fakeIndexedDB)、[Prettier](https://github.com/prettier/prettier) 和 [React 类型声明](https://github.com/DefinitelyTyped/DefinitelyTyped)。完整版本、来源与校验值见 [package-lock.json](package-lock.json)。各依赖保留自身许可证，项目许可仅覆盖项目原创内容。
 
-引用本版本可写作 Golden2002. (2026). *生物学教学工作台* (v3.2.0) [Computer software]. GitHub. [项目仓库](https://github.com/Golden2002/biology-teaching-studio)。复核具体行为时请补充实际检出的提交号。
+## 本版软件引用
+
+Golden2002. (2026). *生物学教学工作台* (v3.4.0) [Computer software]. GitHub. [固定版本](https://github.com/Golden2002/biology-teaching-studio/tree/v3.4.0)。引用个人分析结果时请另列实际选用的教材版次、课程标准条款、课件版本与页码。

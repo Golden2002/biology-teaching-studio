@@ -111,14 +111,14 @@ export type Lesson = import("./preparation").WorkExtras & {
 };
 export type Chapter = { id: string; title: string; lessons: Lesson[] };
 export type Principle = { id: string; title: string; detail: string };
-export type Experience = {
+export type Experience = import("./practice").JournalMeta & {
   id: string;
   title: string;
   detail: string;
   lesson: string;
   date: string;
 };
-export type Workspace = {
+export type Workspace = import("./practice").Book & {
   chapters: Chapter[];
   principles: Principle[];
   experiences: Experience[];
@@ -139,7 +139,7 @@ export const blankSlide = (
   knowledge: "",
   focus: "",
   source: "待核对：教材版本、页码与课标原文。",
-  exam: "待核对：上海等级考适用要求及真题。",
+  exam: "待核对：本课适用的考查或活动要求。",
   interaction: "",
   answer: "",
   language: "",

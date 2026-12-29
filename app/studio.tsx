@@ -7,6 +7,14 @@ import {
 import { TeachingNotes, prompts } from "./teaching-notes";
 import Fern from "./fern";
 import Lab from "./lab";
+import { Notebook, writeEntry, bind } from "./notebook";
+import { pages, enabled, checkExtras } from "./practice";
+import { Planner, Production } from "./planner";
+import { Review } from "./review";
+import { validateReview } from "./evidence";
+import { validateDemos } from "./demo";
+import { SlideTools } from "./material-tools";
+import "./workbook.css";
 import { Desk, Notes, Runs } from "./desk";
 import {
   Draft,
@@ -74,9 +82,23 @@ import {
 } from "./model";
 
 type View =
-  "desk" | "home" | "lesson" | "principles" | "experience" | "templates";
+  | "notebook"
+  | "desk"
+  | "home"
+  | "lesson"
+  | "principles"
+  | "experience"
+  | "templates";
 type Tab =
-  "runs" | "lab" | "overview" | "slides" | "materials" | "versions" | "tasks";
+  | "review"
+  | "produce"
+  | "runs"
+  | "lab"
+  | "overview"
+  | "slides"
+  | "materials"
+  | "versions"
+  | "tasks";
 type DialogInput = {
   key: string;
   label: string;
@@ -88,6 +110,8 @@ type DialogInput = {
   placeholder?: string;
 };
 type Dialog = {
+  entry?: import("./notebook").Intent;
+  baseText?: string;
   title: string;
   description?: string;
   inputs: DialogInput[];
@@ -191,6 +215,7 @@ export default function Studio() {
   const [lessonId, setLessonId] = useState("l1");
   const [collapsed, setCollapsed] = useState<string[]>([]);
   const [mobile, setMobile] = useState(false);
+  const [bookId, book] = useState("");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("全部状态");
   const [dialog, showDialog] = useState<Dialog | null>(null);
@@ -469,6 +494,7 @@ export default function Studio() {
     setCompareB("current");
   };
   const goto = (v: View) => {
+    book("");
     setView(v);
     setMobile(false);
     setQuery("");
@@ -559,7 +585,7 @@ export default function Studio() {
     setDialog({
       title: "新建备课",
       description:
-        "只填名称即可从零页开始。类型用于分类，目标可检索并导出，不会自动生成课件或加载课标。",
+        "只填名称即可开始。目标会用于拟定首问、设计活动与评价。适用的课程标准由教师核定。",
       inputs: [
         { key: "title", label: "主题或名称", required: true },
         chapterField(cId),
@@ -652,6 +678,7 @@ export default function Studio() {
     recovering.current = null;
     activeDraft.current = d || {
       kind: input.title,
+      entry: input.entry,
       title:
         input.title + (view === "lesson" && item ? " · " + item.title : ""),
       key: scope.current + "draft:" + uid(),
@@ -660,22 +687,24 @@ export default function Studio() {
       rev: revision.current,
       values: {},
       run: input.resumeRun,
-      base: input.resumeRun
-        ? JSON.stringify([
-            item.runs,
-            item.materials,
-            item.versions.map((v) => v.materials),
-          ])
-        : input.title === "编辑课时设计"
+      base:
+        input.baseText ??
+        (input.resumeRun
           ? JSON.stringify([
-              item.id,
-              item.title,
-              item.type,
-              item.goal,
-              item.design,
-              lessons.find((x) => x.lesson.id === item.id)?.chapter.id,
+              item.runs,
+              item.materials,
+              item.versions.map((v) => v.materials),
             ])
-          : "",
+          : input.title === "编辑课时设计"
+            ? JSON.stringify([
+                item.id,
+                item.title,
+                item.type,
+                item.goal,
+                item.design,
+                lessons.find((x) => x.lesson.id === item.id)?.chapter.id,
+              ])
+            : ""),
     };
     if (d)
       input.inputs = input.inputs.map((i) => ({
@@ -724,6 +753,22 @@ export default function Studio() {
     el?.focus();
   }, [dialog, !!slideDraft]);
   function resume(d: Draft) {
+    if (d.entry) {
+      const current = pages(data).find((p) => p.id === d.entry?.id);
+      const stale = JSON.stringify(current || null) !== d.base;
+      const intent = stale ? { kind: d.entry.kind } : d.entry;
+      recovering.current = stale
+        ? {
+            ...d,
+            entry: intent,
+            base: "null",
+            values: { ...d.values, dest: "" },
+          }
+        : d;
+      writeEntry(data, update, setDialog, intent, stale ? d.values : undefined);
+      return;
+    }
+
     const l = lessons.find((x) => x.lesson.id === d.lesson)?.lesson;
     if (
       l &&
@@ -1036,6 +1081,13 @@ export default function Studio() {
             tasks: clone(l.tasks),
             runs: clone(l.runs || []),
             notes: clone(l.notes || []),
+            aims: clone(l.aims || []),
+            demos: clone(l.demos || []),
+            reviews: clone(l.reviews || []),
+            passages: clone(l.passages || []),
+            pageSources: clone(l.pageSources || {}),
+            frozen: clone(enabled(data, l)),
+            accepted: clone(l.accepted || {}),
             plan: clone(l.plan || init(l)),
             slides: clone(l.slides),
             materials: clone(l.materials),
@@ -1070,42 +1122,6 @@ export default function Studio() {
         }),
     });
   };
-  const editExperience = (id?: string) => {
-    const e = data.experiences.find((e) => e.id === id);
-    setDialog({
-      title: e ? "修改教学经验" : "记录教学经验",
-      inputs: [
-        { key: "title", label: "经验主题", required: true, value: e?.title },
-        {
-          key: "lesson",
-          label: "来源课时 / 适用情境",
-          value: e?.lesson || lesson?.title,
-        },
-        {
-          key: "detail",
-          label: "经验、证据、适用边界与改进方法",
-          required: true,
-          area: true,
-          value: e?.detail,
-        },
-      ],
-      submit: "保存经验",
-      onSubmit: (v) =>
-        update((d) => {
-          if (e) {
-            const x = d.experiences.find((x) => x.id === id);
-            if (x) Object.assign(x, v);
-          } else
-            d.experiences.unshift({
-              id: uid(),
-              title: v.title,
-              lesson: v.lesson,
-              detail: v.detail,
-              date: today(),
-            });
-        }),
-    });
-  };
   const makeTemplate = () => {
     const title = templateTitle.trim(),
       c =
@@ -1131,8 +1147,8 @@ export default function Studio() {
           "实践练习与规范作答",
           "后继复习与适时拓展",
         ];
-    const selected = data.experiences.filter((e) =>
-      templateExperience.includes(e.id),
+    const selected = data.experiences.filter(
+      (e) => !e.trash && templateExperience.includes(e.id),
     );
     const slides = phases.map((p, i) => ({
       ...blankSlide(p, names[i]),
@@ -1267,6 +1283,13 @@ export default function Studio() {
       )
         throw new Error("不是有效的工作台备份");
       checkBackup(v);
+      checkExtras(v);
+      for (const c of v.chapters)
+        for (const l of c.lessons)
+          for (const row of [l, ...l.versions]) {
+            validateReview(row);
+            validateDemos(row);
+          }
       if (
         confirm(
           "导入将替换当前工作台记录。确认后会先下载现有数据备份，再进行替换。",
@@ -1356,6 +1379,20 @@ export default function Studio() {
       <span>{label}</span>
     </button>
   );
+  const plannerProps = {
+    w: data,
+    update,
+    ask: setDialog,
+    download,
+    l: lesson,
+    edit: updateLesson,
+    manage: () => goto("notebook"),
+    go: setTab,
+    open: (id: string) => {
+      const s = lesson.slides.find((x) => x.id === id);
+      if (s) openSlide(s);
+    },
+  };
   const draftLabel = activeDraft.current?.stamp ? (
     <small className="draftstatus">
       {unsafe.current ? "尚未提交 · 本地暂存失败" : "尚未提交 · 本浏览器可恢复"}
@@ -1377,6 +1414,7 @@ export default function Studio() {
           {nav("desk", "继续工作", LayoutDashboard)}
           {nav("home", "课程与资料", FolderOpen)}
           {nav("principles", "通用教学原则", BookOpen)}
+          {nav("notebook", "教学笔记本", BookOpen)}
           {nav("experience", "教学经验库", Lightbulb)}
           {nav("templates", "课时模板", Layers)}
         </div>
@@ -1492,9 +1530,11 @@ export default function Studio() {
                     ? "课程与资料"
                     : view === "principles"
                       ? "通用教学原则"
-                      : view === "experience"
-                        ? "教学经验库"
-                        : "课时模板"}
+                      : view === "notebook"
+                        ? "教学笔记本"
+                        : view === "experience"
+                          ? "教学经验库"
+                          : "课时模板"}
             </b>
           </div>
           <div className="top-actions">
@@ -1979,6 +2019,8 @@ export default function Studio() {
                   [
                     ["overview", "备课设计", BookOpen],
                     ["materials", "资料", FolderOpen],
+                    ["review", "依据审阅", Search],
+                    ["produce", "制作物料", Layers],
                     ["slides", "逐页审阅", PanelTop],
                     ["runs", "授课清单", ClipboardList],
                     ["lab", "概念分析", ChartColumn],
@@ -2059,10 +2101,25 @@ export default function Studio() {
                   start={target}
                 />
               )}
+              {tab === "review" && <Review key={lesson.id} {...plannerProps} />}
+              {tab === "produce" && (
+                <Production key={lesson.id} {...plannerProps} />
+              )}
               {tab === "overview" && (
                 <>
                   {" "}
+                  <Planner key={lesson.id} {...plannerProps} />
                   <Notes
+                    browse={(id) => {
+                      goto("notebook");
+                      book(id ? "n:" + lesson.id + ":" + id : "");
+                    }}
+                    editNote={(id) =>
+                      writeEntry(data, update, setDialog, {
+                        kind: "笔记",
+                        id: "n:" + lesson.id + ":" + id,
+                      })
+                    }
                     l={lesson}
                     edit={updateLesson}
                     ask={setDialog}
@@ -2318,6 +2375,13 @@ export default function Studio() {
                 </section>
               )}
               {tab === "materials" && (
+                <SlideTools
+                  key={lesson.id}
+                  {...plannerProps}
+                  root={scope.current}
+                />
+              )}
+              {tab === "materials" && (
                 <section className="panel">
                   <div className="panel-head">
                     <div>
@@ -2530,6 +2594,13 @@ export default function Studio() {
                                   tasks: v.tasks || [],
                                   runs: v.runs || [],
                                   notes: v.notes || [],
+                                  aims: v.aims || [],
+                                  demos: v.demos || [],
+                                  reviews: v.reviews || [],
+                                  passages: v.passages || [],
+                                  pageSources: v.pageSources || {},
+                                  frozen: v.frozen || [],
+                                  accepted: v.accepted || {},
                                 };
                                 update((d) => insertWork(d, clone(copy)));
                                 openLesson(copy.id);
@@ -2838,63 +2909,36 @@ export default function Studio() {
                       </button>
                     </div>
                     <p>{p.detail}</p>
+                    <button
+                      className="link"
+                      onClick={() =>
+                        bind(
+                          data,
+                          update,
+                          setDialog,
+                          pages(data).find((x) => x.id === "p:" + p.id)!,
+                        )
+                      }
+                    >
+                      用于备课
+                    </button>
                     <TeachingNotes principle={p} />
                   </section>
                 ))}
               </div>
             </>
           )}
-          {view === "experience" && (
-            <>
-              <div className="page-heading">
-                <div>
-                  <div className="eyebrow">知识积累</div>
-                  <h1>教学经验库</h1>
-                  <p>记录教学实践中的有效策略、问题及其适用边界。</p>
-                </div>
-                <Button kind="primary" onClick={() => editExperience()}>
-                  <Plus size={18} /> 记录经验
-                </Button>
-              </div>
-              <section className="panel">
-                {data.experiences.map((e) => (
-                  <div className="experience-row" key={e.id}>
-                    <div className="metric-icon amber">
-                      <Lightbulb size={20} />
-                    </div>
-                    <div>
-                      <h2>{e.title}</h2>
-                      <small>
-                        {e.lesson || "通用"} · {e.date}
-                      </small>
-                      <p>{e.detail}</p>
-                    </div>
-                    <button
-                      className="iconbutton"
-                      title="编辑经验"
-                      onClick={() => editExperience(e.id)}
-                    >
-                      <Edit3 size={18} />
-                    </button>
-                    <button
-                      className="iconbutton"
-                      title="删除经验"
-                      onClick={() => {
-                        if (confirm("删除该经验？"))
-                          update(
-                            (d) =>
-                              (d.experiences = d.experiences.filter(
-                                (x) => x.id !== e.id,
-                              )),
-                          );
-                      }}
-                    >
-                      <Trash2 size={18} />
-                    </button>
-                  </div>
-                ))}
-              </section>
-            </>
+          {(view === "experience" || view === "notebook") && (
+            <Notebook
+              key={view + bookId}
+              start={bookId}
+              showExperiences={view === "experience"}
+              w={data}
+              update={update}
+              ask={setDialog}
+              download={download}
+              go={(id) => openLesson(id)}
+            />
           )}
           {view === "templates" && (
             <>
@@ -2964,25 +3008,27 @@ export default function Studio() {
                       />
                     </label>
                     <label>选择需要继承的课例经验</label>
-                    {data.experiences.map((e) => (
-                      <label key={e.id} className="checkline">
-                        <input
-                          type="checkbox"
-                          checked={templateExperience.includes(e.id)}
-                          onChange={(v) =>
-                            setTemplateExperience((old) =>
-                              v.target.checked
-                                ? [...old, e.id]
-                                : old.filter((x) => x !== e.id),
-                            )
-                          }
-                        />
-                        <span>
-                          <strong>{e.title}</strong>
-                          <small>{e.detail}</small>
-                        </span>
-                      </label>
-                    ))}
+                    {data.experiences
+                      .filter((e) => !e.trash)
+                      .map((e) => (
+                        <label key={e.id} className="checkline">
+                          <input
+                            type="checkbox"
+                            checked={templateExperience.includes(e.id)}
+                            onChange={(v) =>
+                              setTemplateExperience((old) =>
+                                v.target.checked
+                                  ? [...old, e.id]
+                                  : old.filter((x) => x !== e.id),
+                              )
+                            }
+                          />
+                          <span>
+                            <strong>{e.title}</strong>
+                            <small>{e.detail}</small>
+                          </span>
+                        </label>
+                      ))}
                     <Button kind="primary" onClick={makeTemplate}>
                       <Sparkles size={17} /> 生成可编辑课时
                     </Button>
@@ -3237,6 +3283,83 @@ export default function Studio() {
                   </select>
                 </label>
               </div>
+              {lesson &&
+                (() => {
+                  const matches =
+                    lesson.aims?.filter(
+                      (a) =>
+                        a.slide === slideDraft.id ||
+                        a.pageIds?.includes(slideDraft.id),
+                    ) || [];
+                  const hints = enabled(data, lesson).filter((x) =>
+                    ["审阅检查", "课堂提问", "教师讲稿"].includes(x.channel),
+                  );
+                  if (!matches.length && !hints.length) return null;
+                  return (
+                    <details className="inlineconcept" open>
+                      <summary>
+                        本页关联目标 {matches.length} · 可用做法 {hints.length}
+                      </summary>
+                      {matches.map((a) => (
+                        <div key={a.id}>
+                          <b>{a.goal}</b>
+                          <p>
+                            {[
+                              a.standard,
+                              a.assessment && "独立检验　" + a.assessment,
+                              a.criteria && "判断依据　" + a.criteria,
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </p>
+                        </div>
+                      ))}
+                      {hints.map((r) => {
+                        const key =
+                          r.channel === "审阅检查"
+                            ? "notes"
+                            : r.channel === "课堂提问"
+                              ? "interaction"
+                              : "language";
+                        const used = slideDraft[key].includes(r.action);
+                        return (
+                          <div key={r.id}>
+                            <strong>
+                              {r.channel} · {r.title}
+                            </strong>
+                            <p>{r.action}</p>
+                            {r.when && <p>适用条件　{r.when}</p>}
+                            <button
+                              type="button"
+                              className="link"
+                              disabled={used}
+                              onClick={() =>
+                                slideChange((s) =>
+                                  s
+                                    ? {
+                                        ...s,
+                                        [key]: [s[key], r.action]
+                                          .filter(Boolean)
+                                          .join("\n"),
+                                      }
+                                    : s,
+                                )
+                              }
+                            >
+                              {used
+                                ? "已包含"
+                                : key === "interaction"
+                                  ? "追加到课堂问题"
+                                  : key === "language"
+                                    ? "追加到讲稿"
+                                    : "追加到教师备注"}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </details>
+                  );
+                })()}
               {fields.map((f) => (
                 <label key={f.key}>
                   {f.label}

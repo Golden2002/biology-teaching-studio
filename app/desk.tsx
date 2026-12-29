@@ -36,6 +36,8 @@ import {
 } from "./preparation";
 import Fern from "./fern";
 export type Ask = (x: {
+  entry?: import("./notebook").Intent;
+  baseText?: string;
   resumeRun?: { id: string; step?: string };
   title: string;
   inputs: {
@@ -330,6 +332,8 @@ export function Desk({
   );
 }
 export function Notes({
+  browse,
+  editNote,
   l,
   edit,
   ask,
@@ -338,6 +342,8 @@ export function Notes({
   l: Lesson;
   edit: Editor;
   ask: Ask;
+  browse: (id?: string) => void;
+  editNote: (id: string) => void;
   go: (tab: Target) => void;
 }) {
   function jot() {
@@ -374,6 +380,9 @@ export function Notes({
     <section className="worknotes panel">
       <div className="notebar">
         <h2>备课手记</h2>
+        <button className="link" onClick={() => browse()}>
+          打开笔记本
+        </button>
         <button className="button" onClick={jot}>
           <Plus size={16} />
           记一条
@@ -385,41 +394,28 @@ export function Notes({
           授课清单 →
         </button>
       </div>
-      {!l.notes?.length && (
+      {!l.notes?.some((n) => !n.trash) && (
         <p className="fine">记录备课想法或匿名课堂反馈，无需关联课件。</p>
       )}
-      {l.notes?.map((n) => (
-        <article key={n.id} id={"row-" + n.id}>
-          <small>
-            {n.time}　{n.topic}
-          </small>
-          <p>{n.body}</p>
-          <button
-            className="link"
-            onClick={() =>
-              ask({
-                title: "修订手记",
-                inputs: [
-                  {
-                    key: "body",
-                    label: "内容",
-                    area: true,
-                    value: n.body,
-                    required: true,
-                  },
-                ],
-                submit: "保存手记",
-                onSubmit: (v) =>
-                  edit((d) => {
-                    d.notes!.find((x) => x.id === n.id)!.body = v.body;
-                  }),
-              })
-            }
-          >
-            编辑
-          </button>
-        </article>
-      ))}
+      {l.notes
+        ?.filter((n) => !n.trash)
+        .map((n) => (
+          <article key={n.id} id={"row-" + n.id}>
+            <small>
+              {n.time}　{n.topic}
+            </small>
+            {n.title && <h3>{n.title}</h3>}
+            <p>{n.body}</p>
+            <div className="toolrow">
+              <button className="link" onClick={() => editNote(n.id)}>
+                编辑
+              </button>
+              <button className="link" onClick={() => browse(n.id)}>
+                提炼经验与查看历史
+              </button>
+            </div>
+          </article>
+        ))}
     </section>
   );
 }
